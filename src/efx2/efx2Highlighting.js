@@ -9,6 +9,8 @@ export const EFX2_STYLES = {
   "Let With EVERY When Otherwise Display Invoke Index By Compute Select": t.keyword,
   "Endpoint AT Call Api On OnErrorClause/Error": t.keyword,
   "Assert Report OtherwiseAssert OtherwiseReport As FOR IN Scope": t.keyword,
+  // The words of the behaviours written after ASSERT.
+  "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
   "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader StageHeaderStart StageHeaderEnd": t.keyword,
   "TemplateSectionHeaderStart TemplateSectionHeaderEnd Parameters": t.keyword,
 

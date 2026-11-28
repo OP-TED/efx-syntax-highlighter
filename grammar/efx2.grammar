@@ -288,7 +288,7 @@ FallbackRule { (~ruleIndent Indentation)? (OtherwiseAssertClause | OtherwiseRepo
 
 WhenClause { When expression }
 
-AssertClause { Assert expression }
+AssertClause { Assert (expression | behaviour) }
 
 ReportClause { Report expression }
 
@@ -300,7 +300,23 @@ RuleId { RuleIdentifier }
 
 ForClause { FOR (SimpleFieldReference | SimpleNodeReference) }
 
-OtherwiseAssertClause { OtherwiseAssert expression }
+OtherwiseAssertClause { OtherwiseAssert (expression | behaviour) }
+
+// A behaviour, written after ASSERT in the place of an expression: a semantic assertion, which says
+// what the field or node must do rather than how to check it.
+behaviour {
+  MandatoryBehaviour { IS NOT EMPTY } |
+  ForbiddenBehaviour { IS NOT PRESENT } |
+  NotRepeatedBehaviour { NOT REPEATED } |
+  NotModifiedBehaviour { NOT MODIFIED VIA expression } |
+  NotAddedBehaviour { NOT ADDED VIA expression } |
+  NotRemovedBehaviour { NOT REMOVED VIA expression } |
+  LimitCountBehaviour { OCCURS (Comparison IntegerLiteral | BETWEEN IntegerLiteral AND IntegerLiteral) } |
+  LimitSizeBehaviour { LENGTH (Comparison IntegerLiteral | BETWEEN IntegerLiteral AND IntegerLiteral) } |
+  LimitRangeBehaviour { VALUE (Comparison NumericLiteral | BETWEEN NumericLiteral AND NumericLiteral) } |
+  LimitValuesBehaviour { IN CodelistReference } |
+  MatchPatternBehaviour { LIKE StringLiteral }
+}
 
 OtherwiseReportClause { OtherwiseReport expression }
 
@@ -448,7 +464,8 @@ FunctionDeclaration {
   ValueExceptFunction, SequenceEqualFunction, SortFunction, ReverseFunction, SubsequenceFunction,
   IndexOfFunction, PreferredLanguageFunction, PreferredLanguageTextFunction, SplitFunction, Endpoint, Call,
   Api, On, Warn, Reject, Error, Warning, Info, Assert, Report, OtherwiseAssert, OtherwiseReport, As, FOR, IN,
-  Any, Scope, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
+  Any, Scope, IS, NOT, EMPTY, PRESENT, REPEATED, MODIFIED, ADDED, REMOVED, VIA, OCCURS, LENGTH, VALUE,
+  BETWEEN, AND, LIKE, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart, TemplateSectionHeaderEnd,

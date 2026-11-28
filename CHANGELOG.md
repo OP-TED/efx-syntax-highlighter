@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows two changes to the EFX-2 grammar of the eForms SDK, heading tags, and lines that display or invoke ([TEDEFO-5393](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5393)), and makes the editor faster on long texts. An application that sets up its editor as for 0.7 needs no change, but a template written for 0.7 that uses a form that is now an error is shown with that error, as the SDK reads it. EFX-1 is unchanged.
+This release follows three changes to the EFX-2 grammar of the eForms SDK: heading tags, and lines that display or invoke ([TEDEFO-5393](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5393)), and semantic assertions in rules ([TEDEFO-5392](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5392)). It also makes the editor faster on long texts. An application that sets up its editor as for 0.7 needs no change, but a template written for 0.7 that uses a form that is now an error is shown with that error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Heading tags
 
@@ -19,6 +19,12 @@ This release follows two changes to the EFX-2 grammar of the eForms SDK, heading
 - A line that invokes a template has no outline number and no tag: the invoked template is displayed in the place of the line.
 - On a line that invokes a template, the completions no longer offer `OTHERWISE DISPLAY`.
 - In the tree, `ChooseDisplayTemplate` and `ChooseInvokeTemplate` replace `ChooseTemplate`, `WhenBlock` and `OtherwiseBlock`, as in the SDK's grammar.
+
+### Semantic assertions
+
+- After `ASSERT` or `OTHERWISE ASSERT`, a rule can state what is required of its field or node in the place of an expression: `IS NOT EMPTY`, `IS NOT PRESENT`, `NOT REPEATED`, `NOT MODIFIED VIA …`, `NOT ADDED VIA …`, `NOT REMOVED VIA …`, `OCCURS …`, `LENGTH …`, `VALUE …`, `IN [...codelist]` and `LIKE '…'`.
+- Their words are coloured as the other words of a rule, such as `ASSERT` and `FOR`, in the TextMate grammars too. They are written in upper case only: `is not empty` is not a semantic assertion.
+- In the tree, each kind is a node of its own, named as in the SDK's grammar: `MandatoryBehaviour`, `ForbiddenBehaviour`, `NotRepeatedBehaviour`, `NotModifiedBehaviour`, `NotAddedBehaviour`, `NotRemovedBehaviour`, `LimitCountBehaviour`, `LimitSizeBehaviour`, `LimitRangeBehaviour`, `LimitValuesBehaviour` and `MatchPatternBehaviour`.
 
 ### Faster editing
 

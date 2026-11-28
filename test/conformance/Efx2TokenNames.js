@@ -16,7 +16,8 @@ const SAME_NAMES = [
   'SummarySectionHeader', 'NavigationSectionHeader', 'IncludeDirective', 'IncludePath',
   // Rules files.
   'StageHeaderStart', 'StageIdentifier', 'StageHeaderEnd', 'RuleIdentifier', 'Assert', 'As', 'Error', 'Warning',
-  'FOR', 'IN', 'Scope', 'Post', 'EVERY', 'Endpoint', 'Dynamic', 'Call', 'Api', 'On', 'Warn',
+  'FOR', 'IN', 'Scope', 'IS', 'NOT', 'EMPTY', 'PRESENT', 'REPEATED', 'MODIFIED', 'ADDED', 'REMOVED',
+  'VIA', 'OCCURS', 'LENGTH', 'VALUE', 'BETWEEN', 'AND', 'LIKE', 'Post', 'EVERY', 'Endpoint', 'Dynamic', 'Call', 'Api', 'On', 'Warn',
   // Template text and labels.
   'FreeText', 'Whitespace', 'ShorthandFieldValueReferenceFromContextField',
   'ShorthandIndirectLabelReferenceFromContextField', 'StartLabelBlock', 'AssetType', 'LabelType', 'OtherAssetId',
