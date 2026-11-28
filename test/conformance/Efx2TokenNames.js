@@ -11,18 +11,18 @@ const SAME_NAMES = [
   'Colon', 'Pipe', 'Comma', 'Semicolon', 'Assignment', 'OpenParenthesis', 'CloseParenthesis', 'OpenBracket',
   'CloseBracket', 'Ellipsis', 'StartExpressionBlock', 'EndBlock', 'VariablePrefix', 'HashPrefix', 'AtPrefix', 'FunctionPrefix',
   // Template files: lines, sections and includes.
-  'Tabs', 'Spaces', 'OutlineNumber', 'AutoOutlineNumber', 'NoOutlineNumber', 'OutlineTag', 'Let', 'With', 'When', 'Display', 'Otherwise', 'Invoke', 'Index', 'By',
-  'MainSectionHeader', 'TemplateSectionHeaderStart', 'TemplateSectionHeaderEnd', 'Parameters',
+  'Tabs', 'Spaces', 'OutlineNumber', 'AutoOutlineNumber', 'NoOutlineNumber', 'OutlineTag', 'LET', 'WITH', 'WHEN', 'DISPLAY', 'OTHERWISE', 'INVOKE', 'INDEX', 'BY',
+  'MainSectionHeader', 'TemplateSectionHeaderStart', 'TemplateSectionHeaderEnd', 'PARAMETERS',
   'SummarySectionHeader', 'NavigationSectionHeader', 'IncludeDirective', 'IncludePath',
   // Rules files.
-  'StageHeaderStart', 'StageIdentifier', 'StageHeaderEnd', 'RuleIdentifier', 'Assert', 'As', 'Error', 'Warning',
-  'FOR', 'IN', 'Scope', 'NoticeType', 'IS', 'NOT', 'EMPTY', 'PRESENT', 'REPEATED', 'MODIFIED', 'ADDED',
-  'REMOVED', 'VIA', 'OCCURS', 'LENGTH', 'VALUE', 'BETWEEN', 'AND', 'LIKE', 'Post', 'EVERY', 'Endpoint', 'Dynamic', 'Call', 'Api', 'On', 'Warn',
+  'StageHeaderStart', 'StageIdentifier', 'StageHeaderEnd', 'RuleIdentifier', 'ASSERT', 'AS', 'ERROR', 'WARNING',
+  'FOR', 'IN', 'SCOPE', 'NoticeSubtype', 'IS', 'NOT', 'EMPTY', 'PRESENT', 'REPEATED', 'MODIFIED', 'ADDED',
+  'REMOVED', 'VIA', 'OCCURS', 'LENGTH', 'VALUE', 'BETWEEN', 'AND', 'LIKE', 'POST', 'EVERY', 'ENDPOINT', 'Dynamic', 'CALL', 'API', 'ON', 'WARN',
   // Template text and labels.
   'FreeText', 'Whitespace', 'ShorthandFieldValueReferenceFromContextField',
   'ShorthandIndirectLabelReferenceFromContextField', 'StartLabelBlock', 'AssetType', 'LabelType', 'OtherAssetId',
   // Literals.
-  'IntegerLiteral', 'DecimalLiteral', 'StringLiteral', 'True', 'False', 'DayTimeDurationLiteral',
+  'IntegerLiteral', 'DecimalLiteral', 'StringLiteral', 'TRUE', 'FALSE', 'DayTimeDurationLiteral',
   'YearMonthDurationLiteral',
   // Operators.
   'Comparison', 'Plus', 'Minus', 'Star', 'Slash', 'Percent',

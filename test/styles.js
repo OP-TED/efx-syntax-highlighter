@@ -25,7 +25,7 @@ import { StyleDump } from './styles/StyleDump.js';
 // the pinned texts must be given a colour by its style table, so that a token the table forgets is
 // found here rather than in an editor.
 const PLAIN = {
-  'EFX-2': new Set(['Whitespace', 'Spaces', 'Tabs', 'MixedIndent', 'CRLF']),
+  'EFX-2': new Set(['Whitespace', 'Spaces', 'Tabs', 'MixedIndent', 'EndOfLine']),
   'EFX-1': new Set(['Whitespace', 'Spaces', 'Tabs', 'MixedIndent', 'CRLF']),
 };
 

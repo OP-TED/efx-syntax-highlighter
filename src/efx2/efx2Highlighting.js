@@ -6,13 +6,13 @@ import { styleTags, tags as t } from "@lezer/highlight";
 // the node and its parent (Parent/Node). A node that is not listed is plain text.
 export const EFX2_STYLES = {
   // The words that start a line, a part of a line or a clause of a rule, and the headers.
-  "Let With EVERY When Otherwise Display Invoke Index By Compute Select": t.keyword,
-  "Endpoint AT Call Api On OnErrorClause/Error": t.keyword,
-  "Assert Report OtherwiseAssert OtherwiseReport As FOR IN Scope": t.keyword,
+  "LET WITH EVERY WHEN OTHERWISE DISPLAY INVOKE INDEX BY COMPUTE SELECT": t.keyword,
+  "ENDPOINT AT CALL API ON OnErrorClause/ERROR": t.keyword,
+  "ASSERT REPORT OTHERWISE_ASSERT OTHERWISE_REPORT AS FOR IN SCOPE": t.keyword,
   // The words of the behaviours written after ASSERT.
   "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
   "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader StageHeaderStart StageHeaderEnd": t.keyword,
-  "TemplateSectionHeaderStart TemplateSectionHeaderEnd Parameters": t.keyword,
+  "TemplateSectionHeaderStart TemplateSectionHeaderEnd PARAMETERS": t.keyword,
 
   // The words of expressions.
   "And Or Not Is In Like Present Empty Unique Has No Duplicates Every Some Satisfies If Then Else For Return": t.className,
@@ -22,10 +22,10 @@ export const EFX2_STYLES = {
   "AssetType LabelType FormatDecimals FormatShort FormatMedium FormatLong FormatNoUnit FormatNoFormatting": t.className,
   "PublicationDate JustificationCode JustificationDescription WasWithheld IsWithheld IsWithholdable IsDisclosed": t.className,
   "IsMasked PrivacyCode RawValue PreferredLanguage PreferredLanguageText": t.className,
-  "Error Warning Info Warn Reject Any AnyNoticeTypes/Star Pre Post": t.className,
+  "ERROR WARNING INFO WARN REJECT ANY AnyNoticeTypes/Star PRE POST": t.className,
 
   // Types, with the colon after them in a declaration.
-  "Text Number Indicator Date Time Duration ContextType Dynamic TypeDeclaration/Star": t.typeName,
+  "Text Number Indicator Date Time Duration Context Dynamic TypeDeclaration/Star": t.typeName,
   "TypedVariableInitializer/Colon DynamicVariableInitializer/Colon ContextVariableInitializer/Colon": t.typeName,
   "ParameterDeclaration/Colon ValueIterator/Colon ContextIterator/Colon": t.typeName,
   "FunctionDeclaration/Colon DynamicFunctionDeclaration/Colon": t.typeName,
@@ -52,8 +52,8 @@ export const EFX2_STYLES = {
   // them apart.
   "StringLiteral IncludePath": t.string,
   "IntegerLiteral DecimalLiteral NumericLiteral/Minus": t.number,
-  "UuidV4Literal True False Always Never DateLiteral TimeLiteral DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
-  "NoticeType NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag": t.literal,
+  "UuidV4Literal TRUE FALSE ALWAYS NEVER DateLiteral TimeLiteral DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
+  "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag": t.literal,
 
   // The data of a notice: fields, nodes and attributes.
   "FieldId NodeId BtId": t.propertyName,

@@ -13,7 +13,7 @@ export class Tree {
   /** The tree of the expression of a single expression: `WITH ND-Root COMPUTE expression`. */
   expression() {
     const children = this.#find('SingleExpression')?.#children ?? [];
-    const compute = children.findIndex((child) => child.#name === 'Compute');
+    const compute = children.findIndex((child) => child.#name === 'COMPUTE');
     return compute < 0 ? undefined : children[compute + 1];
   }
 
