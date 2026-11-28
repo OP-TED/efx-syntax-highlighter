@@ -177,6 +177,39 @@ for (const version of VERSIONS) {
   failures.slice(0, 10).forEach((failure) => console.error(`  ${failure}`));
   failed ||= failures.length > 0;
 }
+// A reading of a text that continues the reading of an earlier text, as an editor's next parse does
+// after an edit (Lexing.continuing), must read the same tokens as a reading from scratch: each corpus
+// file and the first thousand texts made at random are read, then read again after each of five edits,
+// a piece put in or a stretch taken out.
+const EDITS = ['x', ' ', '\n', ';', '}', '${', '#{', '//', "'", 'WITH ', 'DISPLAY ', '-', '1', '#a ', '@{'];
+for (const version of VERSIONS) {
+  const folder = fileURLToPath(new URL(version.corpus, import.meta.url));
+  const texts = [...fs.readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.efx')).sort()
+    .map((file) => fs.readFileSync(path.join(folder, file), 'utf8')), ...version.random().slice(0, 1000)];
+  const random = randomNumbers(20261125);
+  const failures = [];
+  for (const [index, text] of texts.entries()) {
+    const { tokens, lexing } = Lexing.tokensOf(version.lexer, text);
+    // Where a token ends, a lexer that looked further to decide it reads it otherwise after an edit
+    // there: half of the edits are made where a token starts, the others anywhere.
+    for (let edit = 0; edit < 5; edit += 1) {
+      const at = random(2) === 0 && tokens.length > 0 ? tokens[random(tokens.length)].start : random(text.length + 1);
+      const edited = random(2) === 0
+        ? text.slice(0, at) + EDITS[random(EDITS.length)] + text.slice(at)
+        : text.slice(0, at) + text.slice(Math.min(text.length, at + 1 + random(20)));
+      const continued = Lexing.tokensOf(version.lexer, edited, lexing);
+      const fresh = Lexing.tokensOf(version.lexer, edited);
+      if (JSON.stringify([continued.tokens, continued.errors]) !== JSON.stringify([fresh.tokens, fresh.errors])) {
+        failures.push(`text ${index}, edited at ${at}`);
+      }
+    }
+  }
+  console.log(`${version.name} lexer: ${5 * texts.length - failures.length} of ${5 * texts.length} edits of ${texts.length} texts `
+    + 'read again as from scratch.');
+  failures.slice(0, 10).forEach((failure) => console.error(`  ${failure}`));
+  failed ||= failures.length > 0;
+}
+
 if (failed) {
   process.exitCode = 1;
 }

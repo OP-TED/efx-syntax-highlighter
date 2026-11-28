@@ -349,9 +349,12 @@ DictionaryDeclaration { Let VariablePrefix Identifier DictionaryIndexClause Dict
 DictionaryIndexClause { Index fieldContext }
 DictionaryKeyClause { By expression }
 
+// A template line either displays a template in each of its alternatives, with an optional outline
+// marker, or invokes a template in each of them, with none.
 TemplateLine {
-  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber)? (With ContextDeclarationBlock)?
-  (ChooseTemplate | DisplayTemplate | InvokeTemplate) Semicolon
+  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag)? (With ContextDeclarationBlock)?
+  (ChooseDisplayTemplate | DisplayTemplate) Semicolon |
+  Indentation? (With ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon
 }
 
 Indentation { Tabs | Spaces | MixedIndent }
@@ -401,15 +404,14 @@ AssetId { BtId | FieldId | otherAssetId | ExpressionBlock }
 otherAssetId { OtherAssetId | AssetType | LabelType }
 Pluraliser { ExpressionBlock }
 
-ChooseTemplate { WhenBlock+ OtherwiseBlock? }
+ChooseDisplayTemplate { WhenDisplayTemplate+ OtherwiseDisplayTemplate? }
+ChooseInvokeTemplate { WhenInvokeTemplate+ OtherwiseInvokeTemplate? }
 DisplayTemplate { Display Template }
 InvokeTemplate { Invoke Identifier OpenParenthesis ArgumentList? CloseParenthesis }
 
-WhenBlock { WhenDisplayTemplate | WhenInvokeTemplate }
 WhenDisplayTemplate { When expression DisplayTemplate }
 WhenInvokeTemplate { When expression InvokeTemplate }
 
-OtherwiseBlock { OtherwiseDisplayTemplate | OtherwiseInvokeTemplate }
 OtherwiseDisplayTemplate { Otherwise Display? Template }
 OtherwiseInvokeTemplate { Otherwise InvokeTemplate }
 
@@ -448,7 +450,7 @@ FunctionDeclaration {
   Api, On, Warn, Reject, Error, Warning, Info, Assert, Report, OtherwiseAssert, OtherwiseReport, As, FOR, IN,
   Any, Scope, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
-  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber,
+  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart, TemplateSectionHeaderEnd,
   Parameters, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
   CharacterReference, ShorthandFieldValueReferenceFromContextField, StartLabelBlock,

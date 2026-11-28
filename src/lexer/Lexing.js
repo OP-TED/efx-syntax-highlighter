@@ -49,6 +49,22 @@ class Reader {
     return offset < this.#text.length ? this.#text.charCodeAt(offset) : END;
   }
 
+  /** The text read so far, then on to an offset, or as far as the text goes. */
+  textTo(offset) {
+    this.characterAt(offset);
+    return this.#text.slice(0, offset);
+  }
+
+  /**
+   * Whether another reader reads the same parts of a document, but that the last may end elsewhere:
+   * then an offset of the text is at the same position of the document for both, before the end.
+   */
+  readsSameParts(other) {
+    const last = this.#ranges.length - 1;
+    return this.#ranges.length === other.#ranges.length && this.#ranges.every(({ from, to }, index) =>
+      from === other.#ranges[index].from && (index === last || to === other.#ranges[index].to));
+  }
+
   /** The offset in the text of a position of the document, in one of the parts. */
   offsetOf(position) {
     let before = 0;
@@ -109,6 +125,39 @@ export class Lexing {
     this.#comment = comment;
   }
 
+  /**
+   * The reading of a text, as the constructor makes it, that keeps from an earlier reading of the
+   * same lexer what it read before the text changed: the stretches the lexer decided without reading
+   * as far as the first character where the text differs. Reading a text again from its start would
+   * otherwise take as long as the text, at every parse.
+   */
+  static continuing(earlier, lexer, read, ranges, modes, comment) {
+    const lexing = new Lexing(lexer, read, ranges, modes, comment);
+    if (earlier === undefined || earlier.#lexer !== lexer || earlier.#comment !== comment
+      || !Lexing.#sameModes(earlier.#startModes, modes) || !earlier.#reader.readsSameParts(lexing.#reader)) {
+      return lexing;
+    }
+    const before = earlier.#reader.textTo(earlier.#position);
+    const now = lexing.#reader.textTo(before.length);
+    let same = 0;
+    while (same < now.length && before.charCodeAt(same) === now.charCodeAt(same)) {
+      same += 1;
+    }
+    for (const stretch of earlier.#stretches) {
+      if (stretch.start + stretch.extent > same) {
+        break;
+      }
+      lexing.#keep(stretch);
+    }
+    lexing.#rulesWithComments = earlier.#rulesWithComments;
+    lexing.#commentStarts = earlier.#commentStarts;
+    return lexing;
+  }
+
+  static #sameModes(one, other) {
+    return one.length === other.length && one.every((mode, index) => mode === other[index]);
+  }
+
   /** The offset in the text of a position of the document, in one of the parts read. */
   offsetOf(position) {
     return this.#reader.offsetOf(position);
@@ -159,14 +208,18 @@ export class Lexing {
     return stretch?.end === position ? stretch : undefined;
   }
 
-  /** The tokens of the whole text, as ANTLR's lexer gives them, the skipped ones left out, and its errors. */
-  static tokensOf(lexer, text) {
-    const lexing = new Lexing(lexer, (from, to) => text.slice(from, to), [{ from: 0, to: text.length }], ['DEFAULT_MODE']);
+  /**
+   * The tokens of the whole text, as ANTLR's lexer gives them, the skipped ones left out, and its
+   * errors; and the reading, which a reading of another text can continue (`earlier`, as continuing does).
+   */
+  static tokensOf(lexer, text, earlier = undefined) {
+    const lexing = Lexing.continuing(earlier, lexer, (from, to) => text.slice(from, to), [{ from: 0, to: text.length }],
+      ['DEFAULT_MODE']);
     lexing.#readTo(text.length);
     const tokens = lexing.#stretches.filter(({ token }) => token !== undefined && !token.skipped)
       .map(({ start, end, token }) => ({ type: token.type, text: text.slice(start, end), start, hidden: token.hidden }));
     const errors = lexing.#stretches.filter(({ token }) => token === undefined).map(({ start }) => start);
-    return { tokens, errors };
+    return { tokens, errors, lexing };
   }
 
   /** Reads stretches until one starts after a position, or the text ends. */
@@ -182,14 +235,17 @@ export class Lexing {
       const modes = token === undefined ? this.#modes : AntlrLexer.modesAfter(this.#modes, token.commands);
       const pieces = token === undefined ? undefined : this.#piecesOf(mode, token, start, length, characterAt);
       // A stack popped empty stays as it was: ANTLR's lexer would stop there.
-      const stretch = new Stretch(start, start + length, token, extent, modes.length === 0 ? this.#modes : modes,
-        pieces);
-      this.#stretches.push(stretch);
-      this.#byStart.set(start, stretch);
-      pieces?.slice(1).forEach((piece) => this.#byPieceStart.set(piece.start, stretch));
-      this.#modes = stretch.modes;
-      this.#position = stretch.end;
+      this.#keep(new Stretch(start, start + length, token, extent, modes.length === 0 ? this.#modes : modes, pieces));
     }
+  }
+
+  /** Adds a stretch read after those read so far. */
+  #keep(stretch) {
+    this.#stretches.push(stretch);
+    this.#byStart.set(stretch.start, stretch);
+    stretch.pieces?.slice(1).forEach((piece) => this.#byPieceStart.set(piece.start, stretch));
+    this.#modes = stretch.modes;
+    this.#position = stretch.end;
   }
 
   /**

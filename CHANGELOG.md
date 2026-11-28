@@ -1,4 +1,4 @@
-# EFX Syntax Highlighter 0.7.0 Release Notes
+# EFX Syntax Highlighter 0.8.0 Release Notes
 
 _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editors syntax highlighting and completions for [EFX](https://docs.ted.europa.eu/eforms/latest/efx), the expression and template language of the eForms SDK._
 
@@ -6,20 +6,20 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release lets other editors, such as VS Code with the EFX extension, colour EFX as the package does. An application that sets up its editor as for 0.6 needs no change: its editor shows the same colours.
+This release follows two changes to the EFX-2 grammar of the eForms SDK, heading tags, and lines that display or invoke ([TEDEFO-5393](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5393)), and makes the editor faster on long texts. An application that sets up its editor as for 0.7 needs no change, but a template written for 0.7 that uses a form that is now an error is shown with that error, as the SDK reads it. EFX-1 is unchanged.
 
-### Highlighting without an editor
+### Heading tags
 
-**`efxHighlights(text, kind)`** gives the ranges of an EFX-2 text that the EFX colours colour, as the parser of an editor reads it, each with the name of its highlight tag, such as `keyword` or `function(keyword)`; `efxHighlights(text, kind, { version: 1 })` does the same for EFX-1. The kinds are those of `efx`. The type `EfxHighlightTag` lists the names of the tags.
+- A template line can carry a tag instead of an outline number: `#` followed by a lower-case letter and then lower-case letters, digits and hyphens, such as `#notice-info`. The line has no number, as with `#` alone, and the tag names it, for example for navigation.
+- Tags are coloured as the other outline markers, in the TextMate grammars too.
 
-### The version and kind of a file
+### Lines that display and lines that invoke
 
-**`inferEfx(text)`** tells which version of EFX, and which kind of file, a text holds: an EFX-2 template, EFX-2 rules or an EFX-1 template. It reads the start of the text, about 2,000 characters after any leading blank and comment lines, or more where that is not enough, in each version, as each kind of file and as a bare expression. It takes the version and kind of file that read it best; on a tie, as for an empty file, a file of comments only or a bare expression, it takes EFX-2 before EFX-1, and a template before rules. It finds the version and kind of every view template and rules file of the SDK 2, and of every view template of the SDK 1. With `{ version: 2 }`, it tells the kind of an EFX-2 text only.
+- A template line either displays a template in each of its alternatives, or invokes a template in each of them. `WHEN … DISPLAY … OTHERWISE INVOKE …` and `WHEN … INVOKE … OTHERWISE DISPLAY …` are now errors.
+- A line that invokes a template has no outline number and no tag: the invoked template is displayed in the place of the line.
+- On a line that invokes a template, the completions no longer offer `OTHERWISE DISPLAY`.
+- In the tree, `ChooseDisplayTemplate` and `ChooseInvokeTemplate` replace `ChooseTemplate`, `WhenBlock` and `OtherwiseBlock`, as in the SDK's grammar.
 
-### TextMate grammars
+### Faster editing
 
-The package has a TextMate grammar for each version, which editors such as VS Code use to colour a text before a parser does, or instead of one: `@op-ted/efx-syntax-highlighter/efx2.tmLanguage.json` and `@op-ted/efx-syntax-highlighter/efx1.tmLanguage.json`. They are made from the rules of the SDK's lexer, and give each token the TextMate scope of its highlight tag, listed in the README. They colour a text as the parser does, except where only a token's parent tells its colour, which a regular expression cannot see; there, they give the token the colour of its type, or none.
-
-### Strings and numbers
-
-String literals, and the path of an include, now have the highlight tag `string`, and numbers the tag `number`. Both are kinds of `literal`, so an editor shows them in the colour of literals as before; an editor that colours strings and numbers apart, as most VS Code themes do, can now tell them.
+After an edit, the editor reads again only the part of the text that the edit can change, instead of the whole text. On the SDK's largest view template, about 67 KB, parsing again after an edit takes about 10 ms instead of 45 ms, and completions take about 35 ms instead of 53 ms.

@@ -42,8 +42,10 @@ export function editorLexer(table, terms, options) {
   const { skipTokens, typeTokens = {}, followedBy = {}, unusedTypes, comment, commentToken, spaceToken, bare } = options;
   const lexer = new AntlrLexer(table);
   const unused = new Set(unusedTypes);
-  // The lexer's reading of each parse's input, by the input and the dialect.
+  // The lexer's reading of each parse's input, by the input and the dialect; and the latest reading
+  // of each dialect, which the next parse's reading continues where the text has not changed.
   const readings = new WeakMap();
+  const latest = new Map();
 
   /** The lexer's reading of the input a tokenizer or a context tracker is given, for a parse stack. */
   const lexingOf = (input, stack) => {
@@ -53,8 +55,10 @@ export function editorLexer(table, terms, options) {
     }
     const byDialect = readings.get(input);
     if (!byDialect.has(isBare)) {
-      byDialect.set(isBare, new Lexing(lexer, (from, to) => input.read(from, to), currentRanges(),
-        isBare ? [DEFAULT_MODE, bare.mode] : [DEFAULT_MODE], comment));
+      const lexing = Lexing.continuing(latest.get(isBare), lexer, (from, to) => input.read(from, to), currentRanges(),
+        isBare ? [DEFAULT_MODE, bare.mode] : [DEFAULT_MODE], comment);
+      byDialect.set(isBare, lexing);
+      latest.set(isBare, lexing);
     }
     return byDialect.get(isBare);
   };
