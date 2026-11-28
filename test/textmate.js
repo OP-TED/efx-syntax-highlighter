@@ -138,9 +138,9 @@ const VERSIONS = [
     styles: EFX2_STYLES,
     sets: [
       { name: 'corpus', files: corpusOf('./efx2/corpus/', { 'view-templates': 'template', validation: 'rules' }),
-        pinned: { characters: 2584401, same: 2542246, vaguer: 42155 } },
+        pinned: { characters: 2533603, same: 2506578, vaguer: 27025 } },
       { name: 'entries', files: entryFilesOf(EFX2_ENTRIES, efx2FileOf, 2),
-        pinned: { characters: 13462, same: 13291, vaguer: 171 } },
+        pinned: { characters: 13836, same: 13672, vaguer: 164 } },
       { name: 'edges', files: correctFiles(EFX2_EDGES, 2), pinned: { characters: 166, same: 166, vaguer: 0 } },
       { name: 'long runs', files: correctFiles(EFX2_LONG_RUNS, 2), within: LONG_RUN_TIME,
         pinned: { characters: 15599, same: 15599, vaguer: 0 } },

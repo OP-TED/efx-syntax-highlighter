@@ -13,6 +13,8 @@ const SKIP_TOKENS = {
   FormatWhitespace: 'space',
   ExpressionComment: 'Comment',
   WS: 'space',
+  NoticeTypeListWhitespace: 'space',
+  NoticeTypeListComment: 'Comment',
 };
 
 // The grammar's token for each type it does not name after the type: a rule of the grammar has that

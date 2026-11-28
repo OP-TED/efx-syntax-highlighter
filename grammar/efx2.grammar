@@ -335,8 +335,6 @@ noticeTypeList {
 
 NoticeTypeRange { NoticeType (Minus NoticeType)? }
 
-NoticeType { IntegerLiteral | Identifier }
-
 // ---- Template files ----
 
 // The body of a template file: template sections, each declaring a callable template, then the main
@@ -465,7 +463,7 @@ FunctionDeclaration {
   IndexOfFunction, PreferredLanguageFunction, PreferredLanguageTextFunction, SplitFunction, Endpoint, Call,
   Api, On, Warn, Reject, Error, Warning, Info, Assert, Report, OtherwiseAssert, OtherwiseReport, As, FOR, IN,
   Any, Scope, IS, NOT, EMPTY, PRESENT, REPEATED, MODIFIED, ADDED, REMOVED, VIA, OCCURS, LENGTH, VALUE,
-  BETWEEN, AND, LIKE, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
+  BETWEEN, AND, LIKE, NoticeType, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart, TemplateSectionHeaderEnd,

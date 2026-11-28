@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows three changes to the EFX-2 grammar of the eForms SDK: heading tags, and lines that display or invoke ([TEDEFO-5393](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5393)), and semantic assertions in rules ([TEDEFO-5392](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5392)). It also makes the editor faster on long texts. An application that sets up its editor as for 0.7 needs no change, but a template written for 0.7 that uses a form that is now an error is shown with that error, as the SDK reads it. EFX-1 is unchanged.
+This release follows the latest changes to the EFX-2 grammar of the eForms SDK: heading tags, and lines that display or invoke ([TEDEFO-5393](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5393)), semantic assertions in rules ([TEDEFO-5392](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5392)), the list of notice subtypes after `IN` ([TEDEFO-5379](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5379), [TEDEFO-5400](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5400)), and decimal numbers ([TEDEFO-5395](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5395)). It also makes the editor faster on long texts. An application that sets up its editor as for 0.7 needs no change, but a template written for 0.7 that uses a form that is now an error is shown with that error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Heading tags
 
@@ -25,6 +25,17 @@ This release follows three changes to the EFX-2 grammar of the eForms SDK: headi
 - After `ASSERT` or `OTHERWISE ASSERT`, a rule can state what is required of its field or node in the place of an expression: `IS NOT EMPTY`, `IS NOT PRESENT`, `NOT REPEATED`, `NOT MODIFIED VIA …`, `NOT ADDED VIA …`, `NOT REMOVED VIA …`, `OCCURS …`, `LENGTH …`, `VALUE …`, `IN [...codelist]` and `LIKE '…'`.
 - Their words are coloured as the other words of a rule, such as `ASSERT` and `FOR`, in the TextMate grammars too. They are written in upper case only: `is not empty` is not a semantic assertion.
 - In the tree, each kind is a node of its own, named as in the SDK's grammar: `MandatoryBehaviour`, `ForbiddenBehaviour`, `NotRepeatedBehaviour`, `NotModifiedBehaviour`, `NotAddedBehaviour`, `NotRemovedBehaviour`, `LimitCountBehaviour`, `LimitSizeBehaviour`, `LimitRangeBehaviour`, `LimitValuesBehaviour` and `MatchPatternBehaviour`.
+
+### Notice subtypes after IN
+
+- Each notice subtype in the list after `IN` is one token, so a dash always separates the two ends of a range, in `E1-E6` as in `1-6`.
+- Notice subtypes are coloured as literals, those made of digits too.
+- Comments in the list are coloured as comments, as anywhere else.
+- In the tree, a `NoticeType` node no longer has a child; until now it held an `IntegerLiteral` or an `Identifier`.
+
+### Decimal numbers
+
+- A decimal number can have any number of digits before the decimal point, as in `12.5` and `9999.99`. Until now, such a number was shown with an error.
 
 ### Faster editing
 

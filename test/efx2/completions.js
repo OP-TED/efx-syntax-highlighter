@@ -210,6 +210,9 @@ const CHECKS = {
     assert.equal(template('// a co‸').offered(true), null);
     assert.equal(template("1 WITH ND-Root DISPLAY ${'co‸'}").offered(true), null);
     assert.deepEqual(rules('BT-01-notice is is ‸').labels(), []);
+    // ... nor in any of the comments of a list of notice subtypes,
+    assert.equal(rules('TRUE AS ERROR R-AAA-AAA FOR BT-01-notice IN 1 // first\n// sec‸ond\n;').offered(true), null);
+    assert.equal(rules('TRUE AS ERROR R-AAA-AAA FOR BT-01-notice IN 1 // first\f// sec‸ond\n;').offered(true), null);
   },
   'every item of the completion list is offered somewhere': () => {
     const offered = new Set(LIST_PLACES.flatMap((editor) => editor.offered(true).options.map(({ label, type }) => `${type} ${label}`)));
