@@ -24,7 +24,7 @@
 
 // A single expression with its context, as the toolkit reads one (singleExpression in Efx.g4).
 @top SingleExpression {
-  With (FieldId | NodeId) (Comma ParameterList)? (Compute expression | Select Selection) Semicolon?
+  WITH (FieldId | NodeId) (Comma ParameterList)? (COMPUTE expression | SELECT Selection) Semicolon?
 }
 
 // An expression on its own, whose context is given outside the text, as an application keeps the
@@ -43,7 +43,7 @@ ExpressionBlock {
 }
 
 StandardExpressionBlock {
-  Let expression Semicolon
+  LET expression Semicolon
   | StartExpressionBlock expression EndBlock
 }
 
@@ -125,7 +125,7 @@ IteratorList { iteratorExpression (Comma iteratorExpression)* }
 
 iteratorExpression {
   ValueIterator { PrimitiveType Colon VariablePrefix Identifier In expression } |
-  ContextIterator { ContextType Colon VariablePrefix Identifier In (fieldContext | nodeContext) }
+  ContextIterator { Context Colon VariablePrefix Identifier In (fieldContext | nodeContext) }
 }
 
 Literal { stringLiteral | NumericLiteral | BooleanLiteral | dateLiteral | timeLiteral | DurationLiteral }
@@ -133,8 +133,8 @@ Literal { stringLiteral | NumericLiteral | BooleanLiteral | dateLiteral | timeLi
 stringLiteral { StringLiteral | UuidV4Literal }
 NumericLiteral { Minus? (IntegerLiteral | DecimalLiteral) }
 BooleanLiteral { TrueBooleanLiteral | FalseBooleanLiteral }
-TrueBooleanLiteral { Always | True }
-FalseBooleanLiteral { Never | False }
+TrueBooleanLiteral { ALWAYS | TRUE }
+FalseBooleanLiteral { NEVER | FALSE }
 dateLiteral { DateLiteral }
 timeLiteral { TimeLiteral }
 DurationLiteral { DayTimeDurationLiteral | YearMonthDurationLiteral }
@@ -222,7 +222,7 @@ sequenceFunction {
 
 // ---- Declarations and context declarations, shared with rules files ----
 
-VariableDeclaration { Let variableInitializer Semicolon }
+VariableDeclaration { LET variableInitializer Semicolon }
 
 // After a variable list, a comma may lead to the context or to the next variable (~contextComma).
 ContextDeclarationBlock { (VariableList ~contextComma Comma)? ContextDeclaration (Comma VariableList)? }
@@ -237,7 +237,7 @@ variableInitializer {
 }
 
 ContextVariableInitializer {
-  ContextType Colon VariablePrefix Identifier Assignment (fieldContext | nodeContext)
+  Context Colon VariablePrefix Identifier Assignment (fieldContext | nodeContext)
 }
 
 // ---- Rules files ----
@@ -246,14 +246,14 @@ ContextVariableInitializer {
 // the stages, read the same (~include).
 includeDirective { IncludeDirective IncludePath ~include }
 
-ApiEndpointDeclaration { Endpoint StringLiteral (AT StringLiteral)? Semicolon }
+ApiEndpointDeclaration { ENDPOINT StringLiteral (AT StringLiteral)? Semicolon }
 
 DynamicFunctionDeclaration {
-  Let Dynamic Colon FunctionPrefix Identifier OpenParenthesis ParameterList? CloseParenthesis Call Api
+  LET Dynamic Colon FunctionPrefix Identifier OpenParenthesis ParameterList? CloseParenthesis CALL API
   StringLiteral? OnErrorClause? Semicolon
 }
 
-OnErrorClause { Comma? On Error (Warn | Reject) StringLiteral? }
+OnErrorClause { Comma? ON ERROR (WARN | REJECT) StringLiteral? }
 
 GlobalVariableDeclaration { VariableDeclaration }
 
@@ -266,7 +266,7 @@ RuleSet {
   WithClause ConditionalRules FallbackRule
 }
 
-WithClause { With EVERY? ContextDeclarationBlock }
+WithClause { WITH EVERY? ContextDeclarationBlock }
 
 // A run of conditional rules is read once, then the token after it tells whether it starts the rules
 // or is the conditional rules before a fallback. The run has no node, so the trees are as in Efx.g4.
@@ -286,40 +286,54 @@ ConditionalRule { (~ruleIndent Indentation)? WhenClause (AssertClause | ReportCl
 
 FallbackRule { (~ruleIndent Indentation)? (OtherwiseAssertClause | OtherwiseReportClause) AsClause ForClause InClause ScopeClause? Semicolon }
 
-WhenClause { When expression }
+WhenClause { WHEN expression }
 
-AssertClause { Assert expression }
+AssertClause { ASSERT (expression | behaviour) }
 
-ReportClause { Report expression }
+ReportClause { REPORT expression }
 
-AsClause { As Severity RuleId }
+AsClause { AS Severity RuleId }
 
-Severity { Error | Warning | Info }
+Severity { ERROR | WARNING | INFO }
 
 RuleId { RuleIdentifier }
 
 ForClause { FOR (SimpleFieldReference | SimpleNodeReference) }
 
-OtherwiseAssertClause { OtherwiseAssert expression }
+OtherwiseAssertClause { OTHERWISE_ASSERT (expression | behaviour) }
 
-OtherwiseReportClause { OtherwiseReport expression }
+// A behaviour, written after ASSERT in the place of an expression: a semantic assertion, which says
+// what the field or node must do rather than how to check it.
+behaviour {
+  MandatoryBehaviour { IS NOT EMPTY } |
+  ForbiddenBehaviour { IS NOT PRESENT } |
+  NotRepeatedBehaviour { NOT REPEATED } |
+  NotModifiedBehaviour { NOT MODIFIED VIA expression } |
+  NotAddedBehaviour { NOT ADDED VIA expression } |
+  NotRemovedBehaviour { NOT REMOVED VIA expression } |
+  LimitCountBehaviour { OCCURS (Comparison IntegerLiteral | BETWEEN IntegerLiteral AND IntegerLiteral) } |
+  LimitSizeBehaviour { LENGTH (Comparison IntegerLiteral | BETWEEN IntegerLiteral AND IntegerLiteral) } |
+  LimitRangeBehaviour { VALUE (Comparison NumericLiteral | BETWEEN NumericLiteral AND NumericLiteral) } |
+  LimitValuesBehaviour { IN CodelistReference } |
+  MatchPatternBehaviour { LIKE StringLiteral }
+}
+
+OtherwiseReportClause { OTHERWISE_REPORT expression }
 
 InClause { IN noticeTypeList }
 
-ScopeClause { Scope (ScopeAnnotation Flag? | Flag ScopeAnnotation?) }
+ScopeClause { SCOPE (ScopeAnnotation Flag? | Flag ScopeAnnotation?) }
 
-ScopeAnnotation { Pre | Post }
+ScopeAnnotation { PRE | POST }
 
 Flag { HashPrefix Identifier }
 
 noticeTypeList {
-  AnyNoticeTypes { Star | Any } |
+  AnyNoticeTypes { Star | ANY } |
   ExplicitNoticeTypes { NoticeTypeRange (Comma NoticeTypeRange)* }
 }
 
-NoticeTypeRange { NoticeType (Minus NoticeType)? }
-
-NoticeType { IntegerLiteral | Identifier }
+NoticeTypeRange { NoticeSubtype (Minus NoticeSubtype)? }
 
 // ---- Template files ----
 
@@ -331,7 +345,7 @@ TemplateSection {
   TemplateSectionHeaderStart Identifier TemplateSectionHeaderEnd ParametersDeclaration? TemplateLine+
 }
 
-ParametersDeclaration { Parameters ParameterList Semicolon }
+ParametersDeclaration { PARAMETERS ParameterList Semicolon }
 
 MainSectionWithHeader { MainSectionHeader MainSectionLines }
 MainSection { MainSectionHeader? MainSectionLines }
@@ -345,13 +359,16 @@ NavigationSection { NavigationSectionHeader (TemplateLine* | includeDirective) }
 
 GlobalDeclaration { VariableDeclaration | DictionaryDeclaration | FunctionDeclaration }
 
-DictionaryDeclaration { Let VariablePrefix Identifier DictionaryIndexClause DictionaryKeyClause Semicolon }
-DictionaryIndexClause { Index fieldContext }
-DictionaryKeyClause { By expression }
+DictionaryDeclaration { LET VariablePrefix Identifier DictionaryIndexClause DictionaryKeyClause Semicolon }
+DictionaryIndexClause { INDEX fieldContext }
+DictionaryKeyClause { BY expression }
 
+// A template line either displays a template in each of its alternatives, with an optional outline
+// marker, or invokes a template in each of them, with none.
 TemplateLine {
-  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber)? (With ContextDeclarationBlock)?
-  (ChooseTemplate | DisplayTemplate | InvokeTemplate) Semicolon
+  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag)? (WITH ContextDeclarationBlock)?
+  (ChooseDisplayTemplate | DisplayTemplate) Semicolon |
+  Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon
 }
 
 Indentation { Tabs | Spaces | MixedIndent }
@@ -401,20 +418,19 @@ AssetId { BtId | FieldId | otherAssetId | ExpressionBlock }
 otherAssetId { OtherAssetId | AssetType | LabelType }
 Pluraliser { ExpressionBlock }
 
-ChooseTemplate { WhenBlock+ OtherwiseBlock? }
-DisplayTemplate { Display Template }
-InvokeTemplate { Invoke Identifier OpenParenthesis ArgumentList? CloseParenthesis }
+ChooseDisplayTemplate { WhenDisplayTemplate+ OtherwiseDisplayTemplate? }
+ChooseInvokeTemplate { WhenInvokeTemplate+ OtherwiseInvokeTemplate? }
+DisplayTemplate { DISPLAY Template }
+InvokeTemplate { INVOKE Identifier OpenParenthesis ArgumentList? CloseParenthesis }
 
-WhenBlock { WhenDisplayTemplate | WhenInvokeTemplate }
-WhenDisplayTemplate { When expression DisplayTemplate }
-WhenInvokeTemplate { When expression InvokeTemplate }
+WhenDisplayTemplate { WHEN expression DisplayTemplate }
+WhenInvokeTemplate { WHEN expression InvokeTemplate }
 
-OtherwiseBlock { OtherwiseDisplayTemplate | OtherwiseInvokeTemplate }
-OtherwiseDisplayTemplate { Otherwise Display? Template }
-OtherwiseInvokeTemplate { Otherwise InvokeTemplate }
+OtherwiseDisplayTemplate { OTHERWISE DISPLAY? Template }
+OtherwiseInvokeTemplate { OTHERWISE InvokeTemplate }
 
 FunctionDeclaration {
-  Let TypeDeclaration Colon FunctionPrefix Identifier OpenParenthesis ParameterList? CloseParenthesis
+  LET TypeDeclaration Colon FunctionPrefix Identifier OpenParenthesis ParameterList? CloseParenthesis
   Assignment expression Semicolon
 }
 
@@ -429,10 +445,10 @@ FunctionDeclaration {
 @external tokens lexerModes from "./lexer.js" {
   space, Comment,
   FreeText, AssetType, LabelType, OtherAssetId, Semicolon, FormatShort, FormatMedium, FormatLong, FormatNoUnit,
-  FormatNoFormatting, With, Compute, Select, Let, When, Otherwise, Display, Invoke, Index, By,
+  FormatNoFormatting, WITH, COMPUTE, SELECT, LET, WHEN, OTHERWISE, DISPLAY, INVOKE, INDEX, BY,
   Dynamic, And, Or, Is, In, Like, Present, Empty, Unique, Has, No, Duplicates, Every, Some, Satisfies, If,
-  Then, Else, For, Return, Distinct, Always, Never, True, False, At, AT, EVERY, Not, Text, Number, Indicator,
-  Date, Time, Duration, ContextType, CountFunction, SubstringFunction, SubstringBeforeFunction,
+  Then, Else, For, Return, Distinct, ALWAYS, NEVER, TRUE, FALSE, At, AT, EVERY, Not, Text, Number, Indicator,
+  Date, Time, Duration, Context, CountFunction, SubstringFunction, SubstringBeforeFunction,
   SubstringAfterFunction, ContainsFunction, StartsWithFunction, EndsWithFunction, StringLengthFunction,
   IndexOfSubstringFunction, SumFunction, MinFunction, MaxFunction, AverageFunction, AbsoluteFunction,
   RoundFunction, RoundDownFunction, RoundUpFunction, YearFunction, MonthFunction, DayFunction, HoursFunction,
@@ -444,17 +460,18 @@ FunctionDeclaration {
   YearMonthDurationFunction, AddDurationFunction, SubtractDurationFunction, DistinctValuesFunction,
   CountDuplicatesFunction, GetDuplicatesFunction, ValueUnionFunction, ValueIntersectFunction,
   ValueExceptFunction, SequenceEqualFunction, SortFunction, ReverseFunction, SubsequenceFunction,
-  IndexOfFunction, PreferredLanguageFunction, PreferredLanguageTextFunction, SplitFunction, Endpoint, Call,
-  Api, On, Warn, Reject, Error, Warning, Info, Assert, Report, OtherwiseAssert, OtherwiseReport, As, FOR, IN,
-  Any, Scope, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
+  IndexOfFunction, PreferredLanguageFunction, PreferredLanguageTextFunction, SplitFunction, ENDPOINT, CALL,
+  API, ON, WARN, REJECT, ERROR, WARNING, INFO, ASSERT, REPORT, OTHERWISE_ASSERT, OTHERWISE_REPORT, AS, FOR, IN,
+  ANY, SCOPE, IS, NOT, EMPTY, PRESENT, REPEATED, MODIFIED, ADDED, REMOVED, VIA, OCCURS, LENGTH, VALUE,
+  BETWEEN, AND, LIKE, NoticeSubtype, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
-  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber,
+  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart, TemplateSectionHeaderEnd,
-  Parameters, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
+  PARAMETERS, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
   CharacterReference, ShorthandFieldValueReferenceFromContextField, StartLabelBlock,
   StartHyperlinkBlock, Whitespace, OtherEscapeSequence, FormatDecimals, Pipe, OpenParenthesis,
   CloseParenthesis, OpenBracket, CloseBracket, ColonColon, StartExpressionBlock, EndBlock,
-  DayTimeDurationLiteral, YearMonthDurationLiteral, BtId, FieldId, NodeId, RuleIdentifier, Pre, Post,
+  DayTimeDurationLiteral, YearMonthDurationLiteral, BtId, FieldId, NodeId, RuleIdentifier, PRE, POST,
   VariablePrefix, AtPrefix, HashPrefix, FunctionPrefix, Identifier, IntegerLiteral, DecimalLiteral,
   StringLiteral, UuidV4Literal, DateLiteral, TimeLiteral, Assignment, Comparison, Star, Slash, Percent, Plus,
   Minus, Comma, Ellipsis, Colon,

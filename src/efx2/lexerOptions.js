@@ -9,10 +9,12 @@ const SKIP_TOKENS = {
   SkippedComment: 'Comment',
   SkippedWhitespace: 'space',
   LineJoining: 'space',
-  EndOfLineComment: 'Comment',
-  FormatWhitespace: 'space',
-  ExpressionComment: 'Comment',
-  WS: 'space',
+  CommentInTemplate: 'Comment',
+  WhitespaceInFormat: 'space',
+  Comment: 'Comment',
+  WhitespaceInExpression: 'space',
+  WhitespaceInNoticeSubtypeList: 'space',
+  CommentInNoticeSubtypeList: 'Comment',
 };
 
 // The grammar's token for each type it does not name after the type: a rule of the grammar has that
@@ -25,13 +27,13 @@ const FOLLOWED_BY = { Slash: { AtPrefix: 'AttributeSlash' } };
 
 /**
  * The token types the grammar takes in no rule: words Efx.g4 never uses, the types of rules that
- * never make a token, since a rule before them always matches the same text, and CRLF, which the
- * lexer makes only to end a template line that lacks its semicolon, an error for both parsers.
+ * never make a token, since a rule before them always matches the same text, and EndOfLine, which
+ * the lexer makes only to end a template line that lacks its semicolon, an error for both parsers.
  */
-export const UNUSED_TYPES = ['ValueKeyword', 'Codelist', 'Code', 'FieldIdentifier', 'NodeIdentifier', 'CRLF',
-  ...['BT', 'FIELD', 'NODE', 'DISPLAY_GROUP', 'VIEW_TEMPLATE', 'NOTICE', 'AUXILIARY', 'RULE', 'EXPRESSION', 'INTERVAL',
-    'PATTERN'].map((name) => `ASSET_TYPE_${name}`),
-  ...['NAME', 'WHEN_TRUE', 'WHEN_FALSE', 'DESCRIPTION', 'TOOLTIP', 'TEMPLATE'].map((name) => `LABEL_TYPE_${name}`)];
+export const UNUSED_TYPES = ['Value', 'Codelist', 'Code', 'EndOfLine',
+  ...['BusinessTerm', 'Field', 'Node', 'Group', 'View', 'Notice', 'Auxiliary', 'Rule', 'Expression', 'Interval',
+    'Pattern'].map((name) => `AssetType${name}`),
+  ...['Name', 'WhenTrue', 'WhenFalse', 'Description', 'Hint', 'Template'].map((name) => `LabelType${name}`)];
 
 export const LEXER_OPTIONS = {
   skipTokens: SKIP_TOKENS,

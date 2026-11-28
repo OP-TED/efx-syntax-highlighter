@@ -91,7 +91,7 @@ DISPLAY ${$street}, ${$town}; // a callable template
 		WITH ND-Change[BT-141(a)-notice is present] DISPLAY #{field|name|BT-141(a)-notice}: ${BT-141(a)-notice}; // Change Description
 		WITH BT-719-notice 
 		DISPLAY #{field|name|BT-718-notice}: $value; // Change Procurement Documents / Change Procurement Documents Date
-# DISPLAY #{auxiliary|text|notice-information}; // Notice information
+#notice-information DISPLAY #{auxiliary|text|notice-information}; // Notice information
 	WITH BT-701-notice DISPLAY #{field|name|BT-701-notice}: ${BT-701-notice} - ${BT-757-notice}; // Notice identifier / version
 	WITH BT-03-notice DISPLAY #{field|name|BT-03-notice}: #{BT-03-notice}; // Form type
 	WITH BT-02-notice DISPLAY #{field|name|BT-02-notice}: #{BT-02-notice}; // Notice type

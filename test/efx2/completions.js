@@ -151,6 +151,20 @@ const CHECKS = {
   'after a template, the words that go on': () => {
     assert.deepEqual(template('1 WHEN BT-01-notice is present DISPLAY abc ‸').labels().sort(),
       ['OTHERWISE', 'OTHERWISE DISPLAY', 'WHEN']);
+    // A line that invokes a template invokes one in each alternative: OTHERWISE DISPLAY is not offered.
+    assert.deepEqual(template('WITH ND-Root WHEN BT-01-notice is present INVOKE t() ‸').labels().sort(),
+      ['OTHERWISE', 'WHEN']);
+    // ... also in a line already ended, where the cursor is between the alternatives and the `;`.
+    assert.deepEqual(template('WITH ND-Root WHEN BT-01-notice is present INVOKE t() ‸;').labels().sort(),
+      ['OTHERWISE', 'WHEN']);
+    assert.deepEqual(template('WITH ND-Root WHEN BT-01-notice is present DISPLAY abc ‸;').labels().sort(),
+      ['OTHERWISE', 'OTHERWISE DISPLAY', 'WHEN']);
+    // ... with a comment between the alternative and the cursor,
+    assert.deepEqual(template('WITH ND-Root WHEN BT-01-notice is present INVOKE t() // a comment\n ‸;').labels().sort(),
+      ['OTHERWISE', 'WHEN']);
+    // ... and in a long text, which the editor has not parsed as far as the cursor when it is made.
+    const long = `${'WITH ND-Root DISPLAY some text;\n'.repeat(2000)}WITH ND-Root WHEN BT-01-notice is present INVOKE t() ‸;`;
+    assert.deepEqual(template(long).labels().sort(), ['OTHERWISE', 'WHEN']);
   },
   'a rule offers its clauses': () => {
     assert.deepEqual(rules('BT-01-notice is present AS ‸').labels().sort(), ['ERROR', 'INFO', 'WARNING']);
@@ -196,6 +210,9 @@ const CHECKS = {
     assert.equal(template('// a co‸').offered(true), null);
     assert.equal(template("1 WITH ND-Root DISPLAY ${'co‸'}").offered(true), null);
     assert.deepEqual(rules('BT-01-notice is is ‸').labels(), []);
+    // ... nor in any of the comments of a list of notice subtypes,
+    assert.equal(rules('TRUE AS ERROR R-AAA-AAA FOR BT-01-notice IN 1 // first\n// sec‸ond\n;').offered(true), null);
+    assert.equal(rules('TRUE AS ERROR R-AAA-AAA FOR BT-01-notice IN 1 // first\f// sec‸ond\n;').offered(true), null);
   },
   'every item of the completion list is offered somewhere': () => {
     const offered = new Set(LIST_PLACES.flatMap((editor) => editor.offered(true).options.map(({ label, type }) => `${type} ${label}`)));

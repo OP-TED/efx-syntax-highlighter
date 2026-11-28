@@ -56,10 +56,9 @@ function efx1FileOf(entry, index) {
 const EFX2_EDGES = [
   // A word that a rule of the template reads only alone, here the start of free text.
   'WITH ND-Root DISPLAY OTHERWISEX;\n',
-  // OTHERWISE at the end of a line, the start of a longer token, here alone, before template text.
-  'WITH ND-Root WHEN 1 == 1 INVOKE foo() OTHERWISE\nno;\n',
-  'WITH ND-Root WHEN 1 == 1 INVOKE foo() OTHERWISE\n${BT-01-notice};\n',
-  // ... and with the rest of the token on the next line.
+  // OTHERWISE at the end of a line, the start of a longer token, with the rest of the token on the
+  // next line. (Template text right after OTHERWISE alone at the end of a line followed only an
+  // INVOKE, and a line no longer mixes INVOKE and DISPLAY.)
   'WITH ND-Root WHEN 1 == 1 DISPLAY a\nOTHERWISE\nDISPLAY b;\n',
   // A template line joined to the next across a blank line, and DISPLAY before a blank line.
   'WITH ND-Root DISPLAY a \\\n\nb;\n',
@@ -139,10 +138,10 @@ const VERSIONS = [
     styles: EFX2_STYLES,
     sets: [
       { name: 'corpus', files: corpusOf('./efx2/corpus/', { 'view-templates': 'template', validation: 'rules' }),
-        pinned: { characters: 2584401, same: 2542246, vaguer: 42155 } },
+        pinned: { characters: 2533603, same: 2506578, vaguer: 27025 } },
       { name: 'entries', files: entryFilesOf(EFX2_ENTRIES, efx2FileOf, 2),
-        pinned: { characters: 12199, same: 12052, vaguer: 147 } },
-      { name: 'edges', files: correctFiles(EFX2_EDGES, 2), pinned: { characters: 263, same: 257, vaguer: 6 } },
+        pinned: { characters: 13836, same: 13672, vaguer: 164 } },
+      { name: 'edges', files: correctFiles(EFX2_EDGES, 2), pinned: { characters: 166, same: 166, vaguer: 0 } },
       { name: 'long runs', files: correctFiles(EFX2_LONG_RUNS, 2), within: LONG_RUN_TIME,
         pinned: { characters: 15599, same: 15599, vaguer: 0 } },
     ],
