@@ -6,6 +6,7 @@
 // (efx2/completion/EfxCompletions.js) to the editor's autocompletion, which the application turns on; EFX-1
 // is highlighted only.
 import { Language, LanguageSupport, defineLanguageFacet, languageDataProp, syntaxHighlighting } from "@codemirror/language";
+import { codeMirrorResult } from "./efx2/completion/CodeMirrorOptions.js";
 import { EfxCompletions } from "./efx2/completion/EfxCompletions.js";
 import { parser as efx1Parser } from "./efx1/parser.js";
 import { parser as efx2Parser } from "./efx2/parser.js";
@@ -83,6 +84,6 @@ export function efx(kind, { version = 2 } = {}) {
     return new LanguageSupport(language, [DEFAULT_COLOURS]);
   }
   const completions = new EfxCompletions(parser);
-  const autocomplete = language.data.of({ autocomplete: (context) => completions.complete(context) });
+  const autocomplete = language.data.of({ autocomplete: (context) => codeMirrorResult(completions.complete(context)) });
   return new LanguageSupport(language, [DEFAULT_COLOURS, autocomplete]);
 }

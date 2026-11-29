@@ -10,8 +10,8 @@
 // (src/efx2/generated/completions.js); from the SDK of EFX-1, the table of its lexer and its TextMate
 // grammar (src/efx1/generated/lexer.js, efx1.tmLanguage.json). What only the tests and the demo
 // read, which git ignores: from each SDK, its ANTLR lexer and parser (test/efx2/oracle/,
-// test/efx1/oracle/) and its EFX files (test/efx2/corpus/, the view templates and rules files;
-// test/efx1/corpus/, the view templates).
+// test/efx1/oracle/), its EFX files (test/efx2/corpus/, the view templates and rules files;
+// test/efx1/corpus/, the view templates) and, beside them, its fields.json.
 
 import { AntlrGrammar } from './sync/AntlrGrammar.js';
 import { CompletionList } from './sync/CompletionList.js';

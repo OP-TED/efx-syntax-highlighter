@@ -6,8 +6,8 @@
 // dark ones with the dark look; that efxHighlights gives the ranges and tags an editor colours, with
 // tags the types name; that the TextMate grammars are exported; and that an unknown kind or version
 // is refused. It reads the build in dist/, so it runs after `npm run build`. What the completions
-// offer is checked by efx2/completions.js, what inferEfx finds by inference.js, and the TextMate
-// grammars by textmate.js.
+// offer is checked by efx2/completions.js, and without an editor by completions.js, what inferEfx
+// finds by inference.js, and the TextMate grammars by textmate.js.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ import * as entryPoint from '../dist/index.js';
 import { EFX1_STYLES } from '../dist/efx1/efx1Highlighting.js';
 import { EFX2_STYLES } from '../dist/efx2/efx2Highlighting.js';
 
-const { efx, efxHighlights, efxHighlightStyle } = entryPoint;
+const { efx, efxHighlights, efxHighlightStyle, efxWordPattern } = entryPoint;
 
 // Names each range by its tag, as efxHighlights does.
 const TAG_NAMES = { style: (tags) => tags.map(String).join(' ') };
@@ -54,9 +54,9 @@ function errorsIn(tree) {
 }
 
 const CHECKS = {
-  'the entry point offers efx, efxSymbols, the colours and looks, efxHighlights, inferEfx and efxTextMateScopes': () => {
-    assert.deepEqual(Object.keys(entryPoint).sort(), ['efx', 'efxDarkHighlightStyle', 'efxDarkTheme', 'efxHighlightStyle',
-      'efxHighlights', 'efxSymbols', 'efxTextMateScopes', 'efxTheme', 'inferEfx']);
+  'the entry point offers efx, efxSymbols, the colours and looks, efxHighlights, efxCompletions, inferEfx, efxTextMateScopes and efxWordPattern': () => {
+    assert.deepEqual(Object.keys(entryPoint).sort(), ['efx', 'efxCompletions', 'efxDarkHighlightStyle', 'efxDarkTheme',
+      'efxHighlightStyle', 'efxHighlights', 'efxSymbols', 'efxTextMateScopes', 'efxTheme', 'efxWordPattern', 'inferEfx']);
   },
   ...Object.fromEntries([...KINDS.map((reading) => ({ ...reading, version: 2 })), ...EFX1_KINDS.map((reading) => ({ ...reading, version: 1 }))]
     .map(({ kind, text, version }) => [`efxHighlights gives what an editor colours in EFX-${version} ${kind} text`, () => {
@@ -166,6 +166,7 @@ const CHECKS = {
     assert.throws(() => efxHighlights('x', 'rule'), RangeError);
     assert.throws(() => efxHighlights('x', 'rules', { version: 1 }), RangeError);
     assert.throws(() => efxHighlights('x', 'template', { version: 3 }), RangeError);
+    assert.throws(() => efxWordPattern({ version: 3 }), RangeError);
   },
 };
 
