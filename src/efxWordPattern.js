@@ -22,9 +22,9 @@
 // subtypes after IN, which the lexer reads as two subtypes and a dash (`E1-E6`), is one word. The
 // `#` of an outline tag or of a shorthand label (`#notice-info`, `#value`) is not part of the word,
 // and in the name of a tag the word stops at two dashes, or at a dash at its end, as in an
-// expression (`#foo--bar` gives `foo` and `bar`, `#foo-` gives `foo`). Completions do not depend on
-// these places: EFX-1 has none, and no item of EFX-2 is the name of a stage, a notice subtype, a
-// tag or a shorthand label.
+// expression (`#foo--bar` gives `foo` and `bar`, `#foo-` gives `foo`). EFX-1 has no completions,
+// and no item of EFX-2 is the name of a stage, a notice subtype, a tag or a shorthand label; but
+// where a word ends there can change what Ctrl+Space offers after it, as `WITH` after `#foo--`.
 //
 // The patterns are written by hand, not made from the lexer's rules: a regular expression takes the
 // first of its alternatives that matches, where the lexer takes the longest token; and an editor

@@ -1,13 +1,13 @@
-// The test of efxCompletions, the completions without an editor: at the start, the middle and the end
-// of every word and sign of a template and a rules file, when asked for, and at some of them while
-// typing, it offers what an editor holding the text offers there, as plain items that can be copied;
-// the same with any line ends, at the same places of the text; no items after an error; an item of
-// each kind, and the word it replaces; the variables of the whole text, however long; nothing in a
-// comment, a string or EFX-1, nor, while typing, for an empty word or where template text can go;
-// that after a character of a word, where an editor such as VS Code asks while typing, typing and
-// asking give the same items, but in template text, where it does not ask; and that a position
-// outside the text, an unknown kind or version and EFX-1 rules are refused. What an editor offers is
-// checked by efx2/completions.js. It reads the build in dist/, so it runs after `npm run build`.
+// The test of efxCompletions, the completions without an editor: at the start, the middle and the
+// end of every word and sign of a rules file and of the start of a template, when asked for, and at
+// one in five of them while typing, it offers what an editor holding the text offers there, as
+// plain items that can be copied; the same with any line ends, at the same places of the text; no
+// items after an error; an item of each kind, and the word it replaces; the variables of the whole
+// text, however long; nothing in a comment, a string or EFX-1, nor, while typing, for an empty word
+// or where template text can go; that, after a character of a word, typing and asking give the same
+// items, but in template text, where typing gives nothing; and that a position outside the text, an
+// unknown kind or version and EFX-1 rules are refused. What an editor offers is checked by
+// efx2/completions.js. It reads the build in dist/, so it runs after `npm run build`.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -187,8 +187,8 @@ const CHECKS = {
   },
 
   'offers the variables of the whole text, however long': () => {
-    // A declaration after some sixty thousand characters of comments, much more than an editor parses
-    // when it opens.
+    // A declaration after more than fifty thousand characters of comments, much more than an editor
+    // parses when it opens.
     const header = Array.from({ length: 1200 }, (_, index) => `// Line ${index} of the header of the template.\n`).join('');
     const text = `${header}LET text:$late = 'x';\n--- MAIN ---\nWITH ND-Root DISPLAY \${$‸};\n`;
     assert.ok(text.length > 50_000);
@@ -211,13 +211,14 @@ const CHECKS = {
     assert.deepEqual(labelsAt('expression', 'WITH ND-Root COMPUTE co‸'), labelsAt('expression', 'WITH ND-Root COMPUTE co‸', { version: 2, explicit: true }));
   },
 
-  // An editor that cannot tell when the completions are asked for, as VS Code calls the same for
-  // Ctrl-Space and for typing, asks for them always (explicit): while typing, it asks only after a
-  // character of a word, and not in template text, which it takes for text. Typing and asking must
-  // then give the same items after each character of a word, but in template text, or in a word that
-  // the lexer reads in it, where typing gives nothing, and asking only such words, as OTHERWISE, WHEN
-  // or INVOKE. Each file whole, through an editor, which offers what efxCompletions offers (the first
-  // check), and parses the text once.
+  // VS Code calls the same for Ctrl+Space and for typing, but while typing it asks only after a
+  // character of a word, so the VS Code extension takes a request where a word ends at the cursor as
+  // typed, and one where none does as asked for. Typing and asking must then give the same items after
+  // each character of a word, but in template text, or in a word that the lexer reads in it, where
+  // typing gives nothing, and asking only such words, as OTHERWISE, WHEN or INVOKE. Checked after the
+  // first character of each word's name (after the `$` of a variable) and at the word's end, in each
+  // file whole, through an editor, which offers what efxCompletions offers (the first check), and
+  // parses the text once.
   'after a character of a word, typing and asking give the same items, but in template text': () => {
     const files = [['sample.efx', 'template'], ['corpus/view-templates/1.efx', 'template'], ['corpus/validation/stage-4m.efx', 'rules']];
     // The words that the lexer reads in template text, and their types.

@@ -6,11 +6,11 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release lets other editors, such as VS Code with the EFX extension, offer the completions of EFX that the package's editor offers. An application sets up its editor as for 0.8. In the editor, the word being completed now ends where EFX ends it, which changes one case: after a name, an id or a variable and two minus signs, as in `x--1`, typing no longer offers words that only look alike, such as `index-of-substring`, and Ctrl+Space offers what can follow, such as `and`.
+This release lets other editors, such as VS Code with the EFX extension, offer the completions of EFX that the package's editor offers. An application sets up its editor as for 0.8. In the editor, the word being completed now ends where EFX ends it, which changes what is offered in three cases: typing `x--` no longer offers words that only look alike, such as `index-of-substring`; Ctrl+Space after two minus signs and a number, as in `$x--1`, now offers what can follow, such as `and`; and Ctrl+Space after two dashes in an outline tag, as in `#foo--`, now offers `WITH`.
 
 ### Completions without an editor
 
-**`efxCompletions(text, position, kind)`** gives what an editor holding an EFX-2 text would offer at a position: the keywords, the functions, the properties, the variables, and the field and node ids given to it. Each comes with its kind, its type, a function's signatures, and the text to insert, where a function is a call with its parameters to fill in.
+**`efxCompletions(text, position, kind)`** gives what an editor holding an EFX-2 text would offer at a position: the keywords, the functions, the properties, the variables, and the field and node ids given to it. Each comes with its kind, its type where it has one, a function's signatures, and the text to insert, where a function is a call with the required parameters of its first signature to fill in.
 
 ### Words
 
