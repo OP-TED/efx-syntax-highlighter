@@ -57,12 +57,16 @@ class Editor {
     return this.offered(true).options.find((option) => option.label === label);
   }
 
-  /** The text after the option of a label is picked. */
+  /** The text after the option of a label is picked: its snippet, or else its label, in place of the word. */
   picked(label) {
     const result = this.offered(true);
     const option = result.options.find((candidate) => candidate.label === label);
     const editor = { state: this.state, dispatch(transaction) { this.state = transaction.state; } };
-    option.apply(editor, option, result.from, this.pos);
+    if (typeof option.apply === 'function') {
+      option.apply(editor, option, result.from, this.pos);
+    } else {
+      editor.dispatch(this.state.update({ changes: { from: result.from, to: this.pos, insert: option.label } }));
+    }
     return editor.state.doc.toString();
   }
 }
@@ -146,7 +150,68 @@ const CHECKS = {
   },
   'a template line starts with its words': () => {
     assert.deepEqual(template('‸').labels().sort(),
-      ['DISPLAY', 'INVOKE', 'LET', 'WHEN', 'WITH']);
+      ['#include', 'DISPLAY', 'INVOKE', 'LET', 'WHEN', 'WITH']);
+  },
+  'a line of the header section starts with the names of the parts that can still come, with their `#`': () => {
+    const header = (text) => template(`WITH ND-Root DISPLAY a;\n--- HEADER ---\n${text}`);
+    const NAMES = ['#COUNTRY', '#FORM-TYPE', '#HEADING', '#MAIN-CLASSIFICATION', '#MAIN-NATURE', '#NOTICE-TYPE',
+      '#OJ-ISSUE', '#PUBLICATION-DATE', '#PUBLICATION-NUMBER', '#SUBHEADING', '#TITLE'];
+    assert.deepEqual(header('‸').labels().sort(), [...NAMES, '#include', 'DISPLAY', 'WHEN', 'WITH']);
+    // The `#` is part of the word they replace, typed alone or with the start of a name, also while typing.
+    for (const typed of ['#', '#HE', '#MAIN-', '#include']) {
+      const editor = header(`${typed}‸`);
+      assert.equal(editor.offered().from, editor.pos - typed.length, typed);
+      assert.deepEqual(editor.labels().sort(), [...NAMES, '#include'], typed);
+    }
+    assert.equal(header('#HE‸').picked('#HEADING'), 'WITH ND-Root DISPLAY a;\n--- HEADER ---\n#HEADING');
+    // Each part comes at most once, in its order; normal lines follow them.
+    assert.deepEqual(header('#HEADING DISPLAY h;\n#‸').labels().sort(), NAMES.filter((name) => name !== '#HEADING'));
+    assert.deepEqual(header('#OJ-ISSUE DISPLAY o;\n‸').labels().sort(), ['#PUBLICATION-DATE', 'DISPLAY', 'WHEN', 'WITH']);
+    assert.deepEqual(header('#PUBLICATION-DATE DISPLAY d;\n#‸').labels(), []);
+    assert.deepEqual(header('DISPLAY x;\n#‸').labels(), []);
+  },
+  'elsewhere the `#` of an outline marker is not part of the word': () => {
+    // After the `#`, the line goes on with its words: `#DISPLAY` is a line without a number.
+    const second = template('WITH ND-Root DISPLAY a;\n#WI‸');
+    assert.equal(second.offered().from, second.pos - 'WI'.length);
+    assert.deepEqual(second.labels(), ['WITH']);
+    const first = template('--- MAIN ---\n#D‸');
+    assert.equal(first.offered().from, first.pos - 'D'.length);
+    assert.ok(first.labels().includes('WITH'));
+    // ... but for `#include`, where an include directive can go.
+    const include = template('--- MAIN ---\n#in‸');
+    assert.equal(include.offered().from, include.pos - '#in'.length);
+    assert.deepEqual(include.labels(), ['#include']);
+    // After a `#` alone, the words of the line when asked for, and `#include` while the `#` is typed.
+    const bare = template('--- MAIN ---\n#‸');
+    assert.equal(bare.offered(true).from, bare.pos);
+    assert.deepEqual(bare.labels(), ['WITH']);
+    assert.equal(bare.offered().from, bare.pos - 1);
+    assert.deepEqual(bare.offered().options.map(({ label }) => label), ['#include']);
+  },
+  'the options go on being valid while their word is typed, as long as the same would be offered': () => {
+    // Whether the options offered, when asked for or while typing, are valid for the word typed on or deleted to a text.
+    const validFor = (editor, text, explicit = true) => {
+      const { from, validFor: valid } = editor.offered(explicit);
+      return valid(text, from, from + text.length, editor.state.update({ changes: { from, to: editor.pos, insert: text } }).state);
+    };
+    assert.equal(validFor(expression('co‸'), 'con'), true);
+    assert.equal(validFor(expression('co‸'), ''), true);
+    // A word after a `#` can become one with its `#`: `#WI`, `#`, then `#i` gives `#include`.
+    assert.equal(validFor(template('--- MAIN ---\n#WI‸'), 'WIT'), false);
+    assert.equal(validFor(template('--- MAIN ---\n#WI‸'), ''), false);
+    // A word with its `#` is valid while it starts one of the options: not once its `#` is deleted,
+    // where DISPLAY, WHEN and WITH are offered too, nor at `#D` in a main section, where WITH is, nor
+    // for the `#` alone, where, asked for, WITH comes first.
+    const header = (text) => template(`WITH ND-Root DISPLAY a;\n--- HEADER ---\n${text}`);
+    assert.equal(validFor(header('#HE‸'), '#HEA'), true);
+    assert.equal(validFor(header('#‸'), '#MAIN-N'), true);
+    assert.equal(validFor(header('#‸'), ''), false);
+    assert.equal(validFor(header('#‸'), '#X'), false);
+    assert.equal(validFor(template('--- MAIN ---\n#‸'), '#inc', false), true);
+    assert.equal(validFor(template('--- MAIN ---\n#‸'), '#D', false), false);
+    assert.equal(validFor(template('--- MAIN ---\n#in‸'), '#'), false);
+    assert.equal(validFor(header('#HE‸'), '#'), false);
   },
   'after a template, the words that go on': () => {
     assert.deepEqual(template('1 WHEN BT-01-notice is present DISPLAY abc ‸').labels().sort(),
@@ -184,7 +249,7 @@ const CHECKS = {
     assert.deepEqual(variables(template('LET text:$t = 1;\n1 WITH ND-Root DISPLAY ${$‸')), ['$t']);
     assert.deepEqual(variables(Editor.at('expression', 'WITH ND-Root, text:$p COMPUTE $‸')), ['$p']);
     // A template section's parameters are usable in its lines, not in another section or the main one.
-    const sections = '--- TEMPLATE greet ---\nPARAMETERS text:$person;\nDISPLAY ${$person};\n'
+    const sections = '--- TEMPLATE greet ---\nLET text:$person;\nDISPLAY ${$person};\n'
       + '--- TEMPLATE other ---\nDISPLAY ${$x};\n--- MAIN ---\nDISPLAY ${$y};\n';
     const at = (text) => Editor.at('template', sections.replace(text, `${text.slice(0, -2)}‸}`));
     assert.deepEqual(variables(at('${$person}')), ['$person']);

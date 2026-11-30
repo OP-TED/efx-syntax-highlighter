@@ -10,6 +10,8 @@ const PHRASE_GAPS = [' ', '\t', '\n', ' \r\n\t '];
 
 // Words no grammar reserves, in lower and upper case: in each mode, the tokens the lexer makes of
 // them are those of a word it does not reserve there (Identifier, FreeText, StageIdentifier, ...).
+// A word that starts with a `#` is compared with them after a `#`, as #HEADING with #QZXWVK and
+// #qzxwvk, an outline tag: in a template the lexer reads #HEADING as it reads #QZXWVK, as text.
 const PLAIN_WORDS = ['qzxwvk', 'QZXWVK'];
 
 export class LexerWords {
@@ -71,7 +73,8 @@ ${modes.join('\n')}
   /** The token the lexer makes of a text in a mode, when it is one token and not that of a plain word. */
   #reservedToken(text, mode) {
     const token = this.#grammar.tokenOf(text, mode);
-    const plain = PLAIN_WORDS.map((word) => this.#grammar.tokenOf(word, mode));
+    const prefix = text.startsWith('#') ? '#' : '';
+    const plain = PLAIN_WORDS.map((word) => this.#grammar.tokenOf(`${prefix}${word}`, mode));
     return plain.includes(token) ? undefined : token;
   }
 }

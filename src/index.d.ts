@@ -107,7 +107,10 @@ export interface EfxCompletionItem {
 
 /** What is offered at a position of an EFX text: the items, which replace the text from `from` to the position. */
 export interface EfxCompletionList {
-  /** Where the word before the position starts, as an offset in the text. */
+  /**
+   * Where the word before the position starts, as an offset in the text: at its `#` where the items
+   * are words that start with one, as the names of the parts of the header section (`#HEADING`).
+   */
   from: number;
   items: EfxCompletionItem[];
 }
@@ -156,9 +159,10 @@ export function inferEfx(text: string, options?: { version?: 1 | 2 }): EfxReadin
  * dashes or a dash at its end (`foo-1`, `foo--bar`, `foo-`: the word is `foo`); the name of a stage of
  * EFX-2 that starts with a digit or has two dashes (`1a`: no word starts at the digit, a search finds
  * `a`); and a range of notice subtypes of EFX-2 after IN (`E1-E6` is one word). The `#` of an outline
- * tag or of a shorthand label of EFX-2 is not part of the word (`#notice-info` gives `notice-info`),
- * and in the name of a tag the word stops at two dashes, or at a dash at its end, as in an expression
- * (`#foo--bar` gives `foo` and `bar`).
+ * tag, of a shorthand label or of the name of a part of the header section of EFX-2 is not part of
+ * the word (`#notice-info` gives `notice-info`, `#HEADING` gives `HEADING`), and in the name of a tag
+ * the word stops at two dashes, or at a dash at its end, as in an expression (`#foo--bar` gives `foo`
+ * and `bar`). The completions replace the name of a part of the header with its `#` all the same.
  */
 export function efxWordPattern(options?: { version?: 1 | 2 }): RegExp;
 

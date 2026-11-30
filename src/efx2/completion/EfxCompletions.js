@@ -3,8 +3,10 @@
 // describes them (CompletionItems); the field and node ids the application gives (efxSymbols) where
 // the parser takes one; and the variables of the text (Variables) where it takes a `$`. The items
 // replace the word before the cursor: a name, a field id with its part in parentheses (BT-26(m)-Lot)
-// or a variable with its `$`. Nothing is offered inside a comment or a string. Template text takes
-// any word, so where it can go the items are offered only when asked for, not while typing.
+// or a variable with its `$`; or the word with the `#` before it, where it starts a word that the
+// parser can take at the `#`, as the names of the parts of the header section (#HEADING) and
+// #include. Nothing is offered inside a comment or a string. Template text takes any word, so
+// where it can go the items are offered only when asked for, not while typing.
 //
 // The items are plain objects, the same for any editor: CodeMirrorOptions.js turns them into the
 // options of CodeMirror's autocompletion, and efxCompletions (src/efxCompletions.js) gives them to an
@@ -35,7 +37,10 @@ const DISPLAY = ' DISPLAY';
 
 // The alternatives of a template line that invoke a template, and those that display one.
 const INVOKING = new Set(['ChooseInvokeTemplate', 'WhenInvokeTemplate', 'InvokeTemplate']);
-const DISPLAYING = new Set(['ChooseDisplayTemplate', 'WhenDisplayTemplate', 'DisplayTemplate']);
+const DISPLAYING = new Set(['ChooseNormalTemplate', 'WhenNormalTemplate', 'DisplayNormalTemplate', 'ChooseHeadingTemplate',
+  'WhenHeadingTemplate', 'DisplayHeadingTemplate']);
+// The nodes of a whole template line: the line, and each kind of line it is.
+const LINES = new Set(['TemplateLine', 'HeadingLine', 'BulletedLine', 'NormalLine', 'InvokingLine']);
 
 // The nodes inside which nothing is offered.
 const QUIET = new Set(['Comment', 'StringLiteral']);
@@ -56,7 +61,22 @@ export class EfxCompletions {
    */
   complete(context) {
     const word = context.matchBefore(WORD);
-    if ((word.from === word.to && !context.explicit) || EfxCompletions.#isQuiet(context.state, word.from)) {
+    if (EfxCompletions.#isQuiet(context.state, word.from)) {
+      return null;
+    }
+    const hashed = this.#hashedWords(context.state, word);
+    if (hashed !== null && word.from < word.to) {
+      return hashed;
+    }
+    // After a `#` alone, the words of the line where it can go on with them, as after an outline
+    // marker, when they are asked for; the words with a `#` where it cannot, and while it is typed.
+    const offered = this.#offered(context, word);
+    return hashed !== null && (offered === null || offered.items.length === 0) ? hashed : offered;
+  }
+
+  /** What is offered for the word, with the `#` before it, if any, not part of it. */
+  #offered(context, word) {
+    if (word.from === word.to && !context.explicit) {
       return null;
     }
     const expected = new ExpectedTokens(this.#parser, context.state, word.from, ASKED);
@@ -69,6 +89,24 @@ export class EfxCompletions {
       ...EfxCompletions.#variableItems(expected, context.state, word.from),
     ];
     return { from: word.from, items };
+  }
+
+  /**
+   * The words that start with a `#` which the parser can take at a `#` before the word, as the names
+   * of the parts of the header section, where the `#` with the word typed after it starts one of them
+   * (`#`, `#HE`, `#in`): those words, which replace the word with its `#`; or null. Otherwise the `#`
+   * is not part of the word: after the `#` of an outline marker the line goes on with its words
+   * (`#DISPLAY`), and no item is a tag or a shorthand label.
+   */
+  #hashedWords(state, word) {
+    const hash = word.from - 1;
+    if (hash < 0 || state.sliceDoc(hash, word.from) !== '#') {
+      return null;
+    }
+    const words = new ExpectedTokens(this.#parser, state, hash, []).words().filter((candidate) => candidate.startsWith('#'));
+    return words.some((candidate) => candidate.startsWith(`#${word.text}`))
+      ? { from: hash, items: words.map((candidate) => ITEMS.itemFor(candidate, false)) }
+      : null;
   }
 
   static #isQuiet(state, pos) {
@@ -102,7 +140,7 @@ export class EfxCompletions {
       }
       // Between the alternatives and the `;`, the cursor is in the line itself, after its alternatives
       // and the comments after them.
-      if (node.name === 'TemplateLine') {
+      if (LINES.has(node.name)) {
         let before = node.childBefore(pos);
         while (before?.name === 'Comment') {
           before = before.prevSibling;

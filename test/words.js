@@ -17,8 +17,9 @@
 // otherwise there (src/efxWordPattern.js), which the test pins, at their place and as an editor
 // searches a line for words: the name of an asset in a label of EFX-1 with a dash before a digit, two
 // dashes or a dash at its end; the name of a stage of EFX-2 that starts with a digit or has two
-// dashes; a range of notice subtypes of EFX-2 (`E1-E6`); and the `#` of an outline tag or of a
-// shorthand label of EFX-2, which is not part of the word, and the name of a tag, where the word
+// dashes; a range of notice subtypes of EFX-2 (`E1-E6`); and the `#` of an outline tag, of a
+// shorthand label or of the name of a part of the header section of EFX-2, which is not part of the
+// word, and the name of a tag, where the word
 // stops at two dashes, or at a dash at its end, as in an expression. It reads the build in dist/,
 // and the corpus and the lexers that `npm run sync` brings.
 
@@ -52,7 +53,8 @@ const VERSIONS = [
     words: () => [...modeWords.values()].flatMap((words) => [...words.keys()]),
     // Names outside expressions, at ‸: what the lexer reads, and the word, which is the same but for a
     // stage's name that starts with a digit or has two dashes, a range of notice subtypes, and the `#`
-    // of an outline tag or of a shorthand label (src/efxWordPattern.js).
+    // of an outline tag, of a shorthand label or of the name of a part of the header section
+    // (src/efxWordPattern.js).
     outside: [
       { marked: 'WITH ND-Root DISPLAY #{auxiliary|text|‸place-performance};', token: 'place-performance', word: 'place-performance',
         found: ['WITH', 'ND-Root', 'DISPLAY', 'auxiliary', 'text', 'place-performance'] },
@@ -65,7 +67,10 @@ const VERSIONS = [
       // A range of notice subtypes, which an expression would read as one name.
       { marked: '--- STAGE foo ---\nWITH ND-Root ASSERT TRUE AS ERROR R-1 FOR BT-01-notice IN ‸E1-E6, X01\n', token: 'E1', word: 'E1-E6',
         found: ['STAGE', 'foo', 'WITH', 'ND-Root', 'ASSERT', 'TRUE', 'AS', 'ERROR', 'R-1', 'FOR', 'BT-01-notice', 'IN', 'E1-E6', 'X01'] },
-      // The `#` of an outline tag, and of a shorthand label, is not part of the word.
+      // The `#` of an outline tag, of a shorthand label and of the name of a part of the header section
+      // is not part of the word.
+      { marked: '--- HEADER ---\n‸#HEADING DISPLAY a heading;\n', token: '#HEADING', word: undefined,
+        found: ['HEADER', 'HEADING', 'DISPLAY', 'a', 'heading'] },
       { marked: '--- MAIN ---\n‸#notice-info WITH ND-Root DISPLAY #value;\n', token: '#notice-info', word: undefined,
         found: ['MAIN', 'notice-info', 'WITH', 'ND-Root', 'DISPLAY', 'value'] },
       { marked: '--- MAIN ---\n#notice-info WITH ND-Root DISPLAY ‸#value;\n', token: '#value', word: undefined,

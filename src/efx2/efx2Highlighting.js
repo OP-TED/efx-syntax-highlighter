@@ -11,8 +11,12 @@ export const EFX2_STYLES = {
   "ASSERT REPORT OTHERWISE_ASSERT OTHERWISE_REPORT AS FOR IN SCOPE": t.keyword,
   // The words of the behaviours written after ASSERT.
   "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
-  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader StageHeaderStart StageHeaderEnd": t.keyword,
-  "TemplateSectionHeaderStart TemplateSectionHeaderEnd PARAMETERS": t.keyword,
+  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader HeaderSectionHeader": t.keyword,
+  "StageHeaderStart StageHeaderEnd": t.keyword,
+  "TemplateSectionHeaderStart TemplateSectionHeaderEnd": t.keyword,
+  // The names of the parts of the header section.
+  "HEADING SUBHEADING TITLE COUNTRY MAIN_CLASSIFICATION MAIN_NATURE FORM_TYPE NOTICE_TYPE PUBLICATION_NUMBER": t.className,
+  "OJ_ISSUE PUBLICATION_DATE": t.className,
 
   // The words of expressions.
   "And Or Not Is In Like Present Empty Unique Has No Duplicates Every Some Satisfies If Then Else For Return": t.className,
@@ -53,7 +57,7 @@ export const EFX2_STYLES = {
   "StringLiteral IncludePath": t.string,
   "IntegerLiteral DecimalLiteral NumericLiteral/Minus": t.number,
   "UuidV4Literal TRUE FALSE ALWAYS NEVER DateLiteral TimeLiteral DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
-  "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag": t.literal,
+  "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag Bullet": t.literal,
 
   // The data of a notice: fields, nodes and attributes.
   "FieldId NodeId BtId": t.propertyName,

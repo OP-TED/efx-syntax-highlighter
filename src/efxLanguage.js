@@ -84,6 +84,6 @@ export function efx(kind, { version = 2 } = {}) {
     return new LanguageSupport(language, [DEFAULT_COLOURS]);
   }
   const completions = new EfxCompletions(parser);
-  const autocomplete = language.data.of({ autocomplete: (context) => codeMirrorResult(completions.complete(context)) });
+  const autocomplete = language.data.of({ autocomplete: (context) => codeMirrorResult(completions.complete(context), context) });
   return new LanguageSupport(language, [DEFAULT_COLOURS, autocomplete]);
 }
