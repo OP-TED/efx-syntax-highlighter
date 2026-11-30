@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows two changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)) and the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)). An application sets up its editor as for 0.9. A template written for 0.9 that has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
+This release follows three changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)), the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)) and `LET` for the parameters of a template ([TEDEFO-5410](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5410)). An application sets up its editor as for 0.9. A template written for 0.9 that uses `PARAMETERS`, or has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Captions
 
@@ -22,3 +22,7 @@ This release follows two changes to the EFX-2 grammar of the eForms SDK: caption
 - Its lines can start with the names of its parts, each at most once and in this order: `#HEADING`, `#SUBHEADING`, `#TITLE`, `#COUNTRY`, `#MAIN-CLASSIFICATION`, `#MAIN-NATURE`, `#FORM-TYPE`, `#NOTICE-TYPE`, `#PUBLICATION-NUMBER`, `#OJ-ISSUE` and `#PUBLICATION-DATE`. Normal lines can follow them. Headings, bulleted lines and lines that invoke a template are errors there.
 - The names of the parts are coloured as the other words chosen from a fixed list, such as `ERROR`; the section header as the other section headers.
 - At the start of a line of the header section, the completions offer the names of the parts that can still come, as soon as their `#` is typed. The name replaces what is typed with its `#`: picking `#HEADING` after `#HE` gives `#HEADING`. Where an include directive can go, `#include` is offered too.
+
+### LET for the parameters of a template
+
+- The parameters of a `--- TEMPLATE ---` section are declared with `LET`, as in `LET text:$name;`. `PARAMETERS` is no longer a keyword, and is no longer offered as a completion.

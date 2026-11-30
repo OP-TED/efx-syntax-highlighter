@@ -4,7 +4,7 @@
 // and the indentation sets its level.
 
 --- TEMPLATE organisation-name ---
-PARAMETERS text:$org-id;
+LET text:$org-id;
 DISPLAY ${BT-500-Organization-Company[OPT-200-Organization-Company == $org-id]:preferredLanguageText};
 
 --- MAIN ---

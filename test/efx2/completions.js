@@ -249,7 +249,7 @@ const CHECKS = {
     assert.deepEqual(variables(template('LET text:$t = 1;\n1 WITH ND-Root DISPLAY ${$‸')), ['$t']);
     assert.deepEqual(variables(Editor.at('expression', 'WITH ND-Root, text:$p COMPUTE $‸')), ['$p']);
     // A template section's parameters are usable in its lines, not in another section or the main one.
-    const sections = '--- TEMPLATE greet ---\nPARAMETERS text:$person;\nDISPLAY ${$person};\n'
+    const sections = '--- TEMPLATE greet ---\nLET text:$person;\nDISPLAY ${$person};\n'
       + '--- TEMPLATE other ---\nDISPLAY ${$x};\n--- MAIN ---\nDISPLAY ${$y};\n';
     const at = (text) => Editor.at('template', sections.replace(text, `${text.slice(0, -2)}‸}`));
     assert.deepEqual(variables(at('${$person}')), ['$person']);

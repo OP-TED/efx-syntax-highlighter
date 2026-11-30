@@ -67,8 +67,8 @@
     "vscode-textmate": "9.3.2"
   },
   "config": {
-    "sdk": "OP-TED/eForms-SDK@e47a17475b8a8d08ace0c3e80a4ca384ea393762",
-    "toolkit": "OP-TED/efx-toolkit-java@40e80c18851d09ac5a44240e69788a6e781e2308",
+    "sdk": "OP-TED/eForms-SDK@e646d3a81c8f1a3c208ee2ddadb64f3875162d37",
+    "toolkit": "OP-TED/efx-toolkit-java@5b966bd003be091ff551469d4badf63d469ddb9f",
     "sdk1": "OP-TED/eForms-SDK@201c7f738cb9d500433d125af95f3a02b74710c0"
   }
 }

@@ -3,7 +3,7 @@
 LET text:$t='tom'; // global 1
 //test
 --- TEMPLATE address ---
-PARAMETERS text:$street, text:$town;
+LET text:$street, text:$town;
 DISPLAY ${$street}, ${$town}; // a callable template
 --- MAIN ---
 1 WHEN OPT-300-Procedure-Buyer is present DISPLAY #{auxiliary|text|buyer};  // 1 Buyer

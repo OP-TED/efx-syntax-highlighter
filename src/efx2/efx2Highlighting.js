@@ -13,7 +13,7 @@ export const EFX2_STYLES = {
   "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
   "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader HeaderSectionHeader": t.keyword,
   "StageHeaderStart StageHeaderEnd": t.keyword,
-  "TemplateSectionHeaderStart TemplateSectionHeaderEnd PARAMETERS": t.keyword,
+  "TemplateSectionHeaderStart TemplateSectionHeaderEnd": t.keyword,
   // The names of the parts of the header section.
   "HEADING SUBHEADING TITLE COUNTRY MAIN_CLASSIFICATION MAIN_NATURE FORM_TYPE NOTICE_TYPE PUBLICATION_NUMBER": t.className,
   "OJ_ISSUE PUBLICATION_DATE": t.className,

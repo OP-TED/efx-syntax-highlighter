@@ -345,7 +345,7 @@ TemplateSection {
   TemplateSectionHeaderStart Identifier TemplateSectionHeaderEnd ParametersDeclaration? TemplateLine+
 }
 
-ParametersDeclaration { PARAMETERS ParameterList Semicolon }
+ParametersDeclaration { LET ParameterList Semicolon }
 
 MainSectionWithHeader { MainSectionHeader MainSectionLines }
 MainSection { MainSectionHeader? MainSectionLines }
@@ -504,7 +504,7 @@ FunctionDeclaration {
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, HeaderSectionHeader, TemplateSectionHeaderStart,
-  TemplateSectionHeaderEnd, PARAMETERS, HEADING, SUBHEADING, TITLE, COUNTRY, MAIN_CLASSIFICATION, MAIN_NATURE, FORM_TYPE, NOTICE_TYPE,
+  TemplateSectionHeaderEnd, HEADING, SUBHEADING, TITLE, COUNTRY, MAIN_CLASSIFICATION, MAIN_NATURE, FORM_TYPE, NOTICE_TYPE,
   PUBLICATION_NUMBER, OJ_ISSUE, PUBLICATION_DATE, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
   CharacterReference, ShorthandFieldValueReferenceFromContextField, StartLabelBlock,
   StartHyperlinkBlock, Whitespace, OtherEscapeSequence, FormatDecimals, Pipe, OpenParenthesis,
