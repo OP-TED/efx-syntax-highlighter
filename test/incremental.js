@@ -1,9 +1,11 @@
 // The incremental test: after an edit, an editor parses its text again reusing its earlier tree, and
 // the tree must be the one a parse from scratch makes. Each version's sample is edited at random
 // places, with pieces that keep it right and pieces that break it, and with pairs of edits made
-// before the editor parses again, by the parser of each version's
-// template language, as an editor parses (src/lexer/EditorParser.js). It reads the build in
-// dist/, so it runs after `npm run build`.
+// before the editor parses again, and is typed line by line at its end; and EFX-2 texts are changed
+// just after a comment of each length around the parser's margin, where the parser closes a section
+// on the token after the comment. All by the parser of each version's template language, as an
+// editor parses (src/lexer/EditorParser.js). It reads the build in dist/, so it runs after
+// `npm run build`.
 
 import fs from 'node:fs';
 import { TreeFragment } from '@lezer/common';
@@ -99,6 +101,64 @@ for (const { name, version, sample, broken } of VERSIONS) {
     }
   }
   console.log(`Incremental: ${name}, ${EDITS - differing} of ${EDITS} edits of a text wrong throughout parse as from scratch.`);
+}
+
+// Each version's sample typed line by line at its end, as a text is written: after each line, the
+// text is parsed again from the tree of the text before it.
+for (const { name, version, sample } of VERSIONS) {
+  const { parser } = efx('template', { version }).language;
+  const original = fs.readFileSync(new URL(sample, import.meta.url), 'utf8');
+  let [tree, length, lines, differing] = [parser.parse(''), 0, 0, 0];
+  for (let end = original.indexOf('\n') + 1; end > 0; end = original.indexOf('\n', end) + 1) {
+    const text = original.slice(0, end);
+    tree = parser.parse(text, TreeFragment.applyChanges(TreeFragment.addTree(tree), [{ fromA: length, toA: length, fromB: length, toB: end }]));
+    length = end;
+    lines += 1;
+    if (tree.toString() !== parser.parse(text).toString()) {
+      differing += 1;
+      failures.push(`${name}, typed up to the end of line ${lines}: the tree differs from a parse from scratch`);
+    }
+  }
+  console.log(`Incremental: ${name}, ${lines - differing} of ${lines} lines typed at the end parse as from scratch.`);
+}
+
+// The parser closes a section on the token after its last line, which may come after a comment. A
+// long main section, its last line, and a comment of each length from 20 to 30 characters, followed
+// by a summary section; changed just after the comment: the summary's heading removed, a character
+// of it removed, a line put in before it, the text cut there and then typed on with a line. Long, so
+// that the parser reuses parts of the earlier tree, which it does not for a short text.
+{
+  const { parser } = efx('template').language;
+  const line = 'WITH ND-Root DISPLAY more text;\n';
+  const heading = '--- SUMMARY ---\n';
+  const changes = [];
+  for (let length = 20; length <= 30; length += 1) {
+    const comment = ` // ${'c'.repeat(length - 5)}\n`;
+    const original = `--- MAIN ---\n${line.repeat(300)}WITH ND-Root DISPLAY last;${comment}${heading}${line}`;
+    const at = original.indexOf(heading);
+    const cut = original.slice(0, at);
+    changes.push(
+      { what: `a comment of ${length} characters, the heading removed`, original, text: cut + original.slice(at + heading.length),
+        change: { fromA: at, toA: at + heading.length, fromB: at, toB: at } },
+      { what: `a comment of ${length} characters, a character of the heading removed`, original,
+        text: original.slice(0, at + 1) + original.slice(at + 2), change: { fromA: at + 1, toA: at + 2, fromB: at + 1, toB: at + 1 } },
+      { what: `a comment of ${length} characters, a line put in`, original, text: cut + line + original.slice(at),
+        change: { fromA: at, toA: at, fromB: at, toB: at + line.length } },
+      { what: `a comment of ${length} characters, the text cut there`, original, text: cut,
+        change: { fromA: at, toA: original.length, fromB: at, toB: at } },
+      { what: `a comment of ${length} characters at the end, a line typed on`, original: cut, text: cut + line,
+        change: { fromA: at, toA: at, fromB: at, toB: at + line.length } },
+    );
+  }
+  let differing = 0;
+  for (const { what, original, text, change } of changes) {
+    const again = parser.parse(text, TreeFragment.applyChanges(TreeFragment.addTree(parser.parse(original)), [change]));
+    if (again.toString() !== parser.parse(text).toString()) {
+      differing += 1;
+      failures.push(`EFX-2, ${what}: the tree differs from a parse from scratch`);
+    }
+  }
+  console.log(`Incremental: EFX-2, ${changes.length - differing} of ${changes.length} changes just after a comment parse as from scratch.`);
 }
 
 failures.slice(0, 10).forEach((failure) => console.error(`  ${failure}`));

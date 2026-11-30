@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows four changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)), the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)), `LET` for the parameters of a template ([TEDEFO-5410](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5410)) and bulleted lines ([TEDEFO-5411](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5411)). An application sets up its editor as for 0.9. A template written for 0.9 that uses `PARAMETERS`, or has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
+This release follows four changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)), the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)), `LET` for the parameters of a template ([TEDEFO-5410](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5410)) and bulleted lines ([TEDEFO-5411](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5411)). It also fixes an error that an editor could show where there is none ([TEDEFO-5420](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5420)). An application sets up its editor as for 0.9. A template written for 0.9 that uses `PARAMETERS`, or has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Captions
 
@@ -31,3 +31,7 @@ This release follows four changes to the EFX-2 grammar of the eForms SDK: captio
 
 - A template line can start with a bullet, `*`, instead of an outline marker: `* WITH ND-Lot DISPLAY #{name}: ${BT-21-Lot};`. It displays a template as a line without marker does, and can have nested lines. It cannot invoke a template.
 - The bullet is coloured as the outline markers.
+
+### An error where there is none
+
+- An editor that parses its text again after each change, as CodeMirror does, could show an error on a line that has none. It happened after a line was typed at the end of the text, or after the text was changed just after a comment, when the comment had a certain length. Such a text is now read as a parse from scratch reads it. `efxHighlights` and `efxCompletions`, which parse from scratch, were not affected, nor was the VS Code extension.
