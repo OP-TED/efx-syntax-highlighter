@@ -20,7 +20,8 @@ const ANTLR_NG = fileURLToPath(new URL('../../node_modules/antlr-ng/dist/cli/run
 // ignores.
 const WORK_FOLDER = fileURLToPath(new URL('../../node_modules/.cache/', import.meta.url));
 
-const QUOTED_WORD = /'([A-Za-z_][\w-]*)'/g;
+// A quoted word, which may start with a `#`, as the names of the header's parts (#HEADING) do.
+const QUOTED_WORD = /'(#?[A-Za-z_][\w-]*)'/g;
 
 export class AntlrGrammar {
   #lexerGrammar;

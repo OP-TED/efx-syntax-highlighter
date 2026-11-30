@@ -351,12 +351,38 @@ MainSectionWithHeader { MainSectionHeader MainSectionLines }
 MainSection { MainSectionHeader? MainSectionLines }
 MainSectionLines { TemplateLine* | includeDirective }
 
-OtherSections { NavigationSection SummarySection? | SummarySection NavigationSection? }
+// The header, navigation and summary sections, each at most once, in any order.
+OtherSections {
+  HeaderSection (NavigationSection SummarySection? | SummarySection NavigationSection?)? |
+  NavigationSection (HeaderSection SummarySection? | SummarySection HeaderSection?)? |
+  SummarySection (HeaderSection NavigationSection? | NavigationSection HeaderSection?)?
+}
 
 SummarySection { SummarySectionHeader (TemplateLine* | includeDirective) }
 
 NavigationSection { NavigationSectionHeader (TemplateLine* | includeDirective) }
 
+// The header section: its parts, each at most once and in this order, then normal lines only.
+HeaderSection { HeaderSectionHeader (HeaderSectionLines | includeDirective) }
+
+// Each part is optional; the parts are chained rather than written as eleven optional items, as a
+// rule with that many optional items gives the parser generator too many choices.
+HeaderSectionLines { headerPartsFrom1 }
+headerPartsFrom1 { (HEADING HeaderHeadingTemplate Semicolon)? headerPartsFrom2 }
+headerPartsFrom2 { (SUBHEADING HeaderHeadingTemplate Semicolon)? headerPartsFrom3 }
+headerPartsFrom3 { (TITLE HeaderNormalTemplate Semicolon)? headerPartsFrom4 }
+headerPartsFrom4 { (COUNTRY HeaderNormalTemplate Semicolon)? headerPartsFrom5 }
+headerPartsFrom5 { (MAIN_CLASSIFICATION HeaderNormalTemplate Semicolon)? headerPartsFrom6 }
+headerPartsFrom6 { (MAIN_NATURE HeaderNormalTemplate Semicolon)? headerPartsFrom7 }
+headerPartsFrom7 { (FORM_TYPE HeaderNormalTemplate Semicolon)? headerPartsFrom8 }
+headerPartsFrom8 { (NOTICE_TYPE HeaderNormalTemplate Semicolon)? headerPartsFrom9 }
+headerPartsFrom9 { (PUBLICATION_NUMBER HeaderNormalTemplate Semicolon)? headerPartsFrom10 }
+headerPartsFrom10 { (OJ_ISSUE HeaderNormalTemplate Semicolon)? headerPartsFrom11 }
+headerPartsFrom11 { (PUBLICATION_DATE HeaderNormalTemplate Semicolon)? headerPartsFrom12 }
+headerPartsFrom12 { NormalLine* }
+
+HeaderHeadingTemplate { (WITH ContextDeclarationBlock)? (ChooseHeadingTemplate | DisplayHeadingTemplate) }
+HeaderNormalTemplate { (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) }
 
 GlobalDeclaration { VariableDeclaration | DictionaryDeclaration | FunctionDeclaration }
 
@@ -366,12 +392,14 @@ DictionaryKeyClause { BY expression }
 
 // A template line is a heading, with an outline marker; a normal line, without one; or a line that
 // invokes a template, in each of its alternatives.
-TemplateLine {
+TemplateLine { HeadingLine | NormalLine | InvokingLine }
+
+HeadingLine {
   Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag) (WITH ContextDeclarationBlock)?
-  (ChooseHeadingTemplate | DisplayHeadingTemplate) Semicolon |
-  Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon |
-  Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon
+  (ChooseHeadingTemplate | DisplayHeadingTemplate) Semicolon
 }
+NormalLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon }
+InvokingLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon }
 
 Indentation { Tabs | Spaces | MixedIndent }
 
@@ -475,8 +503,9 @@ FunctionDeclaration {
   BETWEEN, AND, LIKE, NoticeSubtype, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
-  MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart,
-  TemplateSectionHeaderEnd, PARAMETERS, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
+  MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, HeaderSectionHeader, TemplateSectionHeaderStart,
+  TemplateSectionHeaderEnd, PARAMETERS, HEADING, SUBHEADING, TITLE, COUNTRY, MAIN_CLASSIFICATION, MAIN_NATURE, FORM_TYPE, NOTICE_TYPE,
+  PUBLICATION_NUMBER, OJ_ISSUE, PUBLICATION_DATE, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
   CharacterReference, ShorthandFieldValueReferenceFromContextField, StartLabelBlock,
   StartHyperlinkBlock, Whitespace, OtherEscapeSequence, FormatDecimals, Pipe, OpenParenthesis,
   CloseParenthesis, OpenBracket, CloseBracket, ColonColon, StartExpressionBlock, EndBlock,

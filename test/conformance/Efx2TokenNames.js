@@ -12,7 +12,9 @@ const SAME_NAMES = [
   'CloseBracket', 'Ellipsis', 'StartExpressionBlock', 'EndBlock', 'VariablePrefix', 'HashPrefix', 'AtPrefix', 'FunctionPrefix',
   // Template files: lines, sections and includes.
   'Tabs', 'Spaces', 'OutlineNumber', 'AutoOutlineNumber', 'NoOutlineNumber', 'OutlineTag', 'LET', 'WITH', 'WHEN', 'DISPLAY', 'OTHERWISE', 'INVOKE', 'INDEX', 'BY',
-  'MainSectionHeader', 'TemplateSectionHeaderStart', 'TemplateSectionHeaderEnd', 'PARAMETERS',
+  'MainSectionHeader', 'TemplateSectionHeaderStart', 'TemplateSectionHeaderEnd', 'PARAMETERS', 'HeaderSectionHeader',
+  'HEADING', 'SUBHEADING', 'TITLE', 'COUNTRY', 'MAIN_CLASSIFICATION', 'MAIN_NATURE', 'FORM_TYPE', 'NOTICE_TYPE',
+  'PUBLICATION_NUMBER', 'OJ_ISSUE', 'PUBLICATION_DATE',
   'SummarySectionHeader', 'NavigationSectionHeader', 'IncludeDirective', 'IncludePath',
   // Rules files.
   'StageHeaderStart', 'StageIdentifier', 'StageHeaderEnd', 'RuleIdentifier', 'ASSERT', 'AS', 'ERROR', 'WARNING',

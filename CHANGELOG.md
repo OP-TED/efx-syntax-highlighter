@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows one change to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)). An application sets up its editor as for 0.9. A template written for 0.9 that has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
+This release follows two changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)) and the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)). An application sets up its editor as for 0.9. A template written for 0.9 that has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Captions
 
@@ -14,4 +14,11 @@ This release follows one change to the EFX-2 grammar of the eForms SDK: captions
 - On a heading, a line with an outline marker, every colon is text.
 - A colon that is part of a word is written `\:`, as in `10\:30`.
 - The word `value` alone is text, as in `DISPLAY the value is ${1};`. Until now it was shown with an error. `$value` and `#value` are read as before.
-- In the tree, `NormalTemplate` and `HeadingTemplate` replace `Template`, and `DisplayNormalTemplate`, `WhenNormalTemplate`, `OtherwiseNormalTemplate` and `ChooseNormalTemplate`, with their `Heading` counterparts, replace `DisplayTemplate`, `WhenDisplayTemplate`, `OtherwiseDisplayTemplate` and `ChooseDisplayTemplate`.
+- In the tree, `NormalTemplate` and `HeadingTemplate` replace `Template`, and `DisplayNormalTemplate`, `WhenNormalTemplate`, `OtherwiseNormalTemplate` and `ChooseNormalTemplate`, with their `Heading` counterparts, replace `DisplayTemplate`, `WhenDisplayTemplate`, `OtherwiseDisplayTemplate` and `ChooseDisplayTemplate`. A `TemplateLine` holds a `HeadingLine`, a `NormalLine` or an `InvokingLine`.
+
+### The header section
+
+- A template file can have a `--- HEADER ---` section, which can come before or after the navigation and summary sections, in any order.
+- Its lines can start with the names of its parts, each at most once and in this order: `#HEADING`, `#SUBHEADING`, `#TITLE`, `#COUNTRY`, `#MAIN-CLASSIFICATION`, `#MAIN-NATURE`, `#FORM-TYPE`, `#NOTICE-TYPE`, `#PUBLICATION-NUMBER`, `#OJ-ISSUE` and `#PUBLICATION-DATE`. Normal lines can follow them. Headings, bulleted lines and lines that invoke a template are errors there.
+- The names of the parts are coloured as the other words chosen from a fixed list, such as `ERROR`; the section header as the other section headers.
+- At the start of a line of the header section, the completions offer the names of the parts that can still come, as soon as their `#` is typed. The name replaces what is typed with its `#`: picking `#HEADING` after `#HE` gives `#HEADING`. Where an include directive can go, `#include` is offered too.

@@ -11,9 +11,12 @@ export const EFX2_STYLES = {
   "ASSERT REPORT OTHERWISE_ASSERT OTHERWISE_REPORT AS FOR IN SCOPE": t.keyword,
   // The words of the behaviours written after ASSERT.
   "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
-  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader": t.keyword,
+  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader HeaderSectionHeader": t.keyword,
   "StageHeaderStart StageHeaderEnd": t.keyword,
   "TemplateSectionHeaderStart TemplateSectionHeaderEnd PARAMETERS": t.keyword,
+  // The names of the parts of the header section.
+  "HEADING SUBHEADING TITLE COUNTRY MAIN_CLASSIFICATION MAIN_NATURE FORM_TYPE NOTICE_TYPE PUBLICATION_NUMBER": t.className,
+  "OJ_ISSUE PUBLICATION_DATE": t.className,
 
   // The words of expressions.
   "And Or Not Is In Like Present Empty Unique Has No Duplicates Every Some Satisfies If Then Else For Return": t.className,
