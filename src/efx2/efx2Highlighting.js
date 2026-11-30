@@ -57,7 +57,7 @@ export const EFX2_STYLES = {
   "StringLiteral IncludePath": t.string,
   "IntegerLiteral DecimalLiteral NumericLiteral/Minus": t.number,
   "UuidV4Literal TRUE FALSE ALWAYS NEVER DateLiteral TimeLiteral DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
-  "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag": t.literal,
+  "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag Bullet": t.literal,
 
   // The data of a notice: fields, nodes and attributes.
   "FieldId NodeId BtId": t.propertyName,

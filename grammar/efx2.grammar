@@ -390,14 +390,15 @@ DictionaryDeclaration { LET VariablePrefix Identifier DictionaryIndexClause Dict
 DictionaryIndexClause { INDEX fieldContext }
 DictionaryKeyClause { BY expression }
 
-// A template line is a heading, with an outline marker; a normal line, without one; or a line that
-// invokes a template, in each of its alternatives.
-TemplateLine { HeadingLine | NormalLine | InvokingLine }
+// A template line is a heading, with an outline marker; a bulleted line, with a bullet; a normal
+// line, with neither; or a line that invokes a template, in each of its alternatives.
+TemplateLine { HeadingLine | BulletedLine | NormalLine | InvokingLine }
 
 HeadingLine {
   Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag) (WITH ContextDeclarationBlock)?
   (ChooseHeadingTemplate | DisplayHeadingTemplate) Semicolon
 }
+BulletedLine { Indentation? Bullet (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon }
 NormalLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon }
 InvokingLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon }
 
@@ -502,7 +503,7 @@ FunctionDeclaration {
   ANY, SCOPE, IS, NOT, EMPTY, PRESENT, REPEATED, MODIFIED, ADDED, REMOVED, VIA, OCCURS, LENGTH, VALUE,
   BETWEEN, AND, LIKE, NoticeSubtype, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
-  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
+  PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag, Bullet,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, HeaderSectionHeader, TemplateSectionHeaderStart,
   TemplateSectionHeaderEnd, HEADING, SUBHEADING, TITLE, COUNTRY, MAIN_CLASSIFICATION, MAIN_NATURE, FORM_TYPE, NOTICE_TYPE,
   PUBLICATION_NUMBER, OJ_ISSUE, PUBLICATION_DATE, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,

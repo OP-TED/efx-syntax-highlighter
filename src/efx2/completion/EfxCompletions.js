@@ -40,7 +40,7 @@ const INVOKING = new Set(['ChooseInvokeTemplate', 'WhenInvokeTemplate', 'InvokeT
 const DISPLAYING = new Set(['ChooseNormalTemplate', 'WhenNormalTemplate', 'DisplayNormalTemplate', 'ChooseHeadingTemplate',
   'WhenHeadingTemplate', 'DisplayHeadingTemplate']);
 // The nodes of a whole template line: the line, and each kind of line it is.
-const LINES = new Set(['TemplateLine', 'HeadingLine', 'NormalLine', 'InvokingLine']);
+const LINES = new Set(['TemplateLine', 'HeadingLine', 'BulletedLine', 'NormalLine', 'InvokingLine']);
 
 // The nodes inside which nothing is offered.
 const QUIET = new Set(['Comment', 'StringLiteral']);

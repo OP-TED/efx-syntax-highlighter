@@ -6,7 +6,7 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release follows three changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)), the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)) and `LET` for the parameters of a template ([TEDEFO-5410](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5410)). An application sets up its editor as for 0.9. A template written for 0.9 that uses `PARAMETERS`, or has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
+This release follows four changes to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)), the header section ([TEDEFO-5409](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5409)), `LET` for the parameters of a template ([TEDEFO-5410](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5410)) and bulleted lines ([TEDEFO-5411](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5411)). An application sets up its editor as for 0.9. A template written for 0.9 that uses `PARAMETERS`, or has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
 
 ### Captions
 
@@ -14,7 +14,7 @@ This release follows three changes to the EFX-2 grammar of the eForms SDK: capti
 - On a heading, a line with an outline marker, every colon is text.
 - A colon that is part of a word is written `\:`, as in `10\:30`.
 - The word `value` alone is text, as in `DISPLAY the value is ${1};`. Until now it was shown with an error. `$value` and `#value` are read as before.
-- In the tree, `NormalTemplate` and `HeadingTemplate` replace `Template`, and `DisplayNormalTemplate`, `WhenNormalTemplate`, `OtherwiseNormalTemplate` and `ChooseNormalTemplate`, with their `Heading` counterparts, replace `DisplayTemplate`, `WhenDisplayTemplate`, `OtherwiseDisplayTemplate` and `ChooseDisplayTemplate`. A `TemplateLine` holds a `HeadingLine`, a `NormalLine` or an `InvokingLine`.
+- In the tree, `NormalTemplate` and `HeadingTemplate` replace `Template`, and `DisplayNormalTemplate`, `WhenNormalTemplate`, `OtherwiseNormalTemplate` and `ChooseNormalTemplate`, with their `Heading` counterparts, replace `DisplayTemplate`, `WhenDisplayTemplate`, `OtherwiseDisplayTemplate` and `ChooseDisplayTemplate`. A `TemplateLine` holds a `HeadingLine`, a `BulletedLine`, a `NormalLine` or an `InvokingLine`.
 
 ### The header section
 
@@ -26,3 +26,8 @@ This release follows three changes to the EFX-2 grammar of the eForms SDK: capti
 ### LET for the parameters of a template
 
 - The parameters of a `--- TEMPLATE ---` section are declared with `LET`, as in `LET text:$name;`. `PARAMETERS` is no longer a keyword, and is no longer offered as a completion.
+
+### Bulleted lines
+
+- A template line can start with a bullet, `*`, instead of an outline marker: `* WITH ND-Lot DISPLAY #{name}: ${BT-21-Lot};`. It displays a template as a line without marker does, and can have nested lines. It cannot invoke a template.
+- The bullet is coloured as the outline markers.
