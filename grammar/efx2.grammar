@@ -357,23 +357,28 @@ SummarySection { SummarySectionHeader (TemplateLine* | includeDirective) }
 
 NavigationSection { NavigationSectionHeader (TemplateLine* | includeDirective) }
 
+
 GlobalDeclaration { VariableDeclaration | DictionaryDeclaration | FunctionDeclaration }
 
 DictionaryDeclaration { LET VariablePrefix Identifier DictionaryIndexClause DictionaryKeyClause Semicolon }
 DictionaryIndexClause { INDEX fieldContext }
 DictionaryKeyClause { BY expression }
 
-// A template line either displays a template in each of its alternatives, with an optional outline
-// marker, or invokes a template in each of them, with none.
+// A template line is a heading, with an outline marker; a normal line, without one; or a line that
+// invokes a template, in each of its alternatives.
 TemplateLine {
-  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag)? (WITH ContextDeclarationBlock)?
-  (ChooseDisplayTemplate | DisplayTemplate) Semicolon |
+  Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag) (WITH ContextDeclarationBlock)?
+  (ChooseHeadingTemplate | DisplayHeadingTemplate) Semicolon |
+  Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon |
   Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon
 }
 
 Indentation { Tabs | Spaces | MixedIndent }
 
-Template { templateFragment }
+// The template of a normal line: a caption, then, after a colon, its content. The template of a
+// heading: its colons are text.
+NormalTemplate { templateFragment (Colon templateFragment?)? }
+HeadingTemplate { templateFragment (Colon templateFragment?)* }
 
 templateFragment {
   SecondaryTemplate { LineBreak templateFragment? } |
@@ -418,15 +423,19 @@ AssetId { BtId | FieldId | otherAssetId | ExpressionBlock }
 otherAssetId { OtherAssetId | AssetType | LabelType }
 Pluraliser { ExpressionBlock }
 
-ChooseDisplayTemplate { WhenDisplayTemplate+ OtherwiseDisplayTemplate? }
+ChooseNormalTemplate { WhenNormalTemplate+ OtherwiseNormalTemplate? }
+ChooseHeadingTemplate { WhenHeadingTemplate+ OtherwiseHeadingTemplate? }
 ChooseInvokeTemplate { WhenInvokeTemplate+ OtherwiseInvokeTemplate? }
-DisplayTemplate { DISPLAY Template }
+DisplayNormalTemplate { DISPLAY NormalTemplate }
+DisplayHeadingTemplate { DISPLAY HeadingTemplate }
 InvokeTemplate { INVOKE Identifier OpenParenthesis ArgumentList? CloseParenthesis }
 
-WhenDisplayTemplate { WHEN expression DisplayTemplate }
+WhenNormalTemplate { WHEN expression DisplayNormalTemplate }
+WhenHeadingTemplate { WHEN expression DisplayHeadingTemplate }
 WhenInvokeTemplate { WHEN expression InvokeTemplate }
 
-OtherwiseDisplayTemplate { OTHERWISE DISPLAY? Template }
+OtherwiseNormalTemplate { OTHERWISE DISPLAY? NormalTemplate }
+OtherwiseHeadingTemplate { OTHERWISE DISPLAY? HeadingTemplate }
 OtherwiseInvokeTemplate { OTHERWISE InvokeTemplate }
 
 FunctionDeclaration {
@@ -466,8 +475,8 @@ FunctionDeclaration {
   BETWEEN, AND, LIKE, NoticeSubtype, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
   WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag,
-  MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart, TemplateSectionHeaderEnd,
-  PARAMETERS, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
+  MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, TemplateSectionHeaderStart,
+  TemplateSectionHeaderEnd, PARAMETERS, StageHeaderStart, StageIdentifier, StageHeaderEnd, NewLine,
   CharacterReference, ShorthandFieldValueReferenceFromContextField, StartLabelBlock,
   StartHyperlinkBlock, Whitespace, OtherEscapeSequence, FormatDecimals, Pipe, OpenParenthesis,
   CloseParenthesis, OpenBracket, CloseBracket, ColonColon, StartExpressionBlock, EndBlock,

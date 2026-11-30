@@ -25,7 +25,7 @@ const LANGUAGES = [
     names: Efx2TokenNames,
     pinned: {
       validation: { files: 7, tokens: 123392 },
-      'view-templates': { files: 51, tokens: 346668 },
+      'view-templates': { files: 51, tokens: 335292 },
     },
   },
   {

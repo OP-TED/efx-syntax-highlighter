@@ -11,7 +11,8 @@ export const EFX2_STYLES = {
   "ASSERT REPORT OTHERWISE_ASSERT OTHERWISE_REPORT AS FOR IN SCOPE": t.keyword,
   // The words of the behaviours written after ASSERT.
   "IS NOT EMPTY PRESENT REPEATED MODIFIED ADDED REMOVED VIA OCCURS LENGTH VALUE BETWEEN AND LIKE": t.keyword,
-  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader StageHeaderStart StageHeaderEnd": t.keyword,
+  "IncludeDirective MainSectionHeader SummarySectionHeader NavigationSectionHeader": t.keyword,
+  "StageHeaderStart StageHeaderEnd": t.keyword,
   "TemplateSectionHeaderStart TemplateSectionHeaderEnd PARAMETERS": t.keyword,
 
   // The words of expressions.

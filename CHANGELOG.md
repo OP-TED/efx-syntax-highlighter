@@ -1,4 +1,4 @@
-# EFX Syntax Highlighter 0.9.0 Release Notes
+# EFX Syntax Highlighter 0.10.0 Release Notes
 
 _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editors syntax highlighting and completions for [EFX](https://docs.ted.europa.eu/eforms/latest/efx), the expression and template language of the eForms SDK._
 
@@ -6,12 +6,12 @@ _The EFX Syntax Highlighter gives [CodeMirror 6](https://codemirror.net/) editor
 
 ## In this release
 
-This release lets other editors, such as VS Code with the EFX extension, offer the completions of EFX that the package's editor offers. An application sets up its editor as for 0.8. In the editor, the word being completed now ends where EFX ends it, which changes what is offered in three cases: typing `x--` no longer offers words that only look alike, such as `index-of-substring`; Ctrl+Space after two minus signs and a number, as in `$x--1`, now offers what can follow, such as `and`; and Ctrl+Space after two dashes in an outline tag, as in `#foo--`, now offers `WITH`.
+This release follows one change to the EFX-2 grammar of the eForms SDK: captions ([TEDEFO-5406](https://citnet.tech.ec.europa.eu/CITnet/jira/browse/TEDEFO-5406)). An application sets up its editor as for 0.9. A template written for 0.9 that has more than one colon on a line without an outline marker, is now shown with an error, as the SDK reads it. EFX-1 is unchanged.
 
-### Completions without an editor
+### Captions
 
-**`efxCompletions(text, position, kind)`** gives what an editor holding an EFX-2 text would offer at a position: the keywords, the functions, the properties, the variables, and the field and node ids given to it. Each comes with its kind, its type where it has one, a function's signatures, and the text to insert, where a function is a call with the required parameters of its first signature to fill in.
-
-### Words
-
-**`efxWordPattern()`** tells what a word of EFX is, for an editor that completes the word at a position or finds it elsewhere: a name with its dashes, such as `starts-with`, a field id with its part, such as `BT-26(m)-Lot`, or a variable with its `$`. `efxWordPattern({ version: 1 })` tells the words of EFX-1.
+- On a line without an outline marker, the first colon separates the caption of the template from its content: `DISPLAY #{name}: ${BT-1-Lot};`. The content may be left out: `DISPLAY #{name}:;`. A second colon on such a line is an error.
+- On a heading, a line with an outline marker, every colon is text.
+- A colon that is part of a word is written `\:`, as in `10\:30`.
+- The word `value` alone is text, as in `DISPLAY the value is ${1};`. Until now it was shown with an error. `$value` and `#value` are read as before.
+- In the tree, `NormalTemplate` and `HeadingTemplate` replace `Template`, and `DisplayNormalTemplate`, `WhenNormalTemplate`, `OtherwiseNormalTemplate` and `ChooseNormalTemplate`, with their `Heading` counterparts, replace `DisplayTemplate`, `WhenDisplayTemplate`, `OtherwiseDisplayTemplate` and `ChooseDisplayTemplate`.

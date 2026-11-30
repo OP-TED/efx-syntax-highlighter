@@ -35,7 +35,10 @@ const DISPLAY = ' DISPLAY';
 
 // The alternatives of a template line that invoke a template, and those that display one.
 const INVOKING = new Set(['ChooseInvokeTemplate', 'WhenInvokeTemplate', 'InvokeTemplate']);
-const DISPLAYING = new Set(['ChooseDisplayTemplate', 'WhenDisplayTemplate', 'DisplayTemplate']);
+const DISPLAYING = new Set(['ChooseNormalTemplate', 'WhenNormalTemplate', 'DisplayNormalTemplate', 'ChooseHeadingTemplate',
+  'WhenHeadingTemplate', 'DisplayHeadingTemplate']);
+// The node of a whole template line.
+const LINES = new Set(['TemplateLine']);
 
 // The nodes inside which nothing is offered.
 const QUIET = new Set(['Comment', 'StringLiteral']);
@@ -102,7 +105,7 @@ export class EfxCompletions {
       }
       // Between the alternatives and the `;`, the cursor is in the line itself, after its alternatives
       // and the comments after them.
-      if (node.name === 'TemplateLine') {
+      if (LINES.has(node.name)) {
         let before = node.childBefore(pos);
         while (before?.name === 'Comment') {
           before = before.prevSibling;
