@@ -15,7 +15,10 @@
 //
 // Where an LR parser must see past a token to know what it is, the grammar may give the token a term
 // of its own for when a given type follows it (`followedBy`): the tokenizer looks at the next token
-// the lexer read, past the ones it skips or hides. A token that holds a comment and more is given as
+// the lexer read, past the ones it skips or hides. Where the parser must see past a whole bracket
+// after the token, the grammar may give it a term for when a bracket, then given types, follow it
+// (`bracketFollowedBy`): the tokenizer looks past the bracket and those inside it, to the one that
+// closes it, and gives up at a token that ends the statement. A token that holds a comment and more is given as
 // its pieces (Lexing.js): the token, or blanks, before the comment; the comment; the blanks and line
 // ends after it.
 //
@@ -34,12 +37,15 @@ const DEFAULT_MODE = 'DEFAULT_MODE';
  * `skipTokens`, the grammar's skip token for each rule the lexer skips or hides, by its name;
  * `typeTokens`, the grammar's token for each type it does not name after the type; `followedBy`, for
  * a type, the grammar's token for it when a token of another type follows, by that type;
+ * `bracketFollowedBy`, for a type, the grammar's token for it (`token`) when a bracket follows it
+ * (`open`, `close`: the types that open and close one; `stop`, the type that ends the statement
+ * and the search), then tokens of one of the sequences of types given (`then`);
  * `unusedTypes`, the types the grammar takes in no rule; `comment`, the lexer's fragment rule of a
  * comment, and `commentToken` and `spaceToken`, the grammar's skip tokens for the comment and the
  * blanks of a token that holds one; `bare`, the dialect of a bare expression and the mode its text starts in.
  */
 export function editorLexer(table, terms, options) {
-  const { skipTokens, typeTokens = {}, followedBy = {}, unusedTypes, comment, commentToken, spaceToken, bare } = options;
+  const { skipTokens, typeTokens = {}, followedBy = {}, bracketFollowedBy = {}, unusedTypes, comment, commentToken, spaceToken, bare } = options;
   const lexer = new AntlrLexer(table);
   const unused = new Set(unusedTypes);
   // The lexer's reading of each parse's input, by the input and the dialect; and the latest reading
@@ -82,13 +88,50 @@ export function editorLexer(table, terms, options) {
     return term;
   };
 
-  /** The type of the token the parser takes after a stretch, past those the lexer skips or hides. */
-  const nextType = (lexing, stretch) => {
+  /** The stretch of the token the parser takes after a stretch, past those the lexer skips or hides. */
+  const nextTaken = (lexing, stretch) => {
     let next = lexing.stretchAfter(stretch);
     while (next?.token !== undefined && (next.token.skipped || next.token.hidden)) {
       next = lexing.stretchAfter(next);
     }
-    return next?.token?.type;
+    return next?.token === undefined ? undefined : next;
+  };
+
+  /**
+   * The grammar's token for a stretch that a bracket, then one of the sequences of types given,
+   * follow, and the stretch of the last token looked at; with no token where they do not follow.
+   */
+  const afterBracket = (lexing, stretch) => {
+    const { open, close, stop, then, token } = bracketFollowedBy[stretch.token.type] ?? {};
+    if (token === undefined) {
+      return { last: stretch };
+    }
+    let next = nextTaken(lexing, stretch);
+    if (next?.token.type !== open) {
+      return { last: next ?? stretch };
+    }
+    let depth = 1;
+    while (depth > 0) {
+      const seen = next;
+      next = nextTaken(lexing, next);
+      if (next === undefined || next.token.type === stop) {
+        return { last: next ?? seen };
+      }
+      depth += next.token.type === open ? 1 : next.token.type === close ? -1 : 0;
+    }
+    let last = next;
+    for (const types of then) {
+      let at = next;
+      const fits = types.every((type) => {
+        at = nextTaken(lexing, at);
+        last = at ?? last;
+        return at?.token.type === type;
+      });
+      if (fits) {
+        return { token, last: at };
+      }
+    }
+    return { last };
   };
 
   /**
@@ -108,11 +151,15 @@ export function editorLexer(table, terms, options) {
       return { stretch, piece, term: terms[spaceToken] };
     }
     const term = termOf(stretch.token);
-    const other = followedBy[stretch.token.type]?.[nextType(lexing, stretch)];
     if (term === null) {
       return undefined;
     }
-    return { stretch, piece, term: other === undefined ? term : terms[other] };
+    const next = nextTaken(lexing, stretch);
+    const { token: bracketed, last } = afterBracket(lexing, stretch);
+    const other = bracketed ?? followedBy[stretch.token.type]?.[next?.token.type];
+    // The term depends on the text up to the last token looked at.
+    const end = Math.max(stretch.start + stretch.extent, last.start + last.extent);
+    return { stretch, piece, term: other === undefined ? term : terms[other], end };
   };
 
   const lexerModes = new ExternalTokenizer((input, stack) => {
@@ -122,9 +169,9 @@ export function editorLexer(table, terms, options) {
     if (found === undefined) {
       return;
     }
-    const { stretch, piece, term } = found;
+    const { piece, term, end } = found;
     // The token depends on the text the lexer read to decide it.
-    input.peek(stretch.start + stretch.extent - 1 - offset);
+    input.peek(end - 1 - offset);
     input.acceptToken(term, piece.end - piece.start);
   }, { contextual: true });
 

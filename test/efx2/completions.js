@@ -162,6 +162,13 @@ const CHECKS = {
     assert.ok(!template('WITH ND-Root DISPLAY a;\n--- HEADER ---\n#HEADING WITH ND-Root ‸').labels().includes('UNLESS'));
     assert.ok(!template('WITH ND-Root WHEN MASKED BT-01-notice DISPLAY a WHEN ‸').labels().includes('MASKED'));
     assert.deepEqual(template('WITH ND-Root WHEN MASKED BT-01-notice ‸').labels(), ['DISPLAY']);
+    // After the bracket of a field, a colon starts a property of the value or one of the four privacy properties.
+    assert.deepEqual(template('WITH ND-Root DISPLAY ${BT-01-notice[at 1]:‸').labels().sort(),
+      ['isDisclosed', 'isMasked', 'isWithheld', 'preferredLanguage', 'preferredLanguageText', 'rawValue', 'wasWithheld']);
+    assert.ok(template('WITH ND-Root DISPLAY ${BT-01-notice[BT-02-notice == 1]:isM‸').labels().includes('isMasked'));
+    assert.ok(!template('WITH ND-Root DISPLAY ${$x[1]:‸').labels().includes('isMasked'));
+    // In the brackets of a field after MASKED, the same words as in the brackets of a context.
+    assert.deepEqual(template('WITH ND-Root UNLESS MASKED BT-01-notice[‸').labels(), template('WITH BT-01-notice[‸').labels());
     assert.ok(!Editor.at('rules', '---- STAGE 1a ----\nWITH ND-Root WHEN ‸').labels().includes('MASKED'));
   },
   'a line of the header section starts with the names of the parts that can still come, with their `#`': () => {
