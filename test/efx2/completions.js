@@ -292,7 +292,7 @@ const CHECKS = {
       ...wordsIn('rules', 'corpus/validation/stage-4m.efx')];
     const missing = found.filter(({ word, editor }) => !editor.labels().includes(word)).map(({ word, editor }) => `${word} at ${editor.pos - 1}`);
     assert.deepEqual(missing, []);
-    assert.equal(found.length, 980);
+    assert.equal(found.length, 2050);
   },
 };
 

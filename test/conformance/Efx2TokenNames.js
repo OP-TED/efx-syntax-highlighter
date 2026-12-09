@@ -9,7 +9,8 @@ const SAME_NAMES = [
   'FieldId', 'NodeId', 'BtId', 'Identifier',
   // Punctuation and prefixes.
   'Colon', 'Pipe', 'Comma', 'Semicolon', 'Assignment', 'OpenParenthesis', 'CloseParenthesis', 'OpenBracket',
-  'CloseBracket', 'Ellipsis', 'StartExpressionBlock', 'EndBlock', 'VariablePrefix', 'HashPrefix', 'AtPrefix', 'FunctionPrefix',
+  'CloseBracket', 'Ellipsis', 'StartExpressionBlock', 'StartHyperlinkBlock', 'EndBlock', 'VariablePrefix', 'HashPrefix',
+  'AtPrefix', 'FunctionPrefix',
   // Template files: lines, sections and includes.
   'Tabs', 'Spaces', 'OutlineNumber', 'AutoOutlineNumber', 'NoOutlineNumber', 'OutlineTag', 'LET', 'WITH', 'WHEN', 'DISPLAY', 'OTHERWISE', 'INVOKE', 'INDEX', 'BY',
   'MainSectionHeader', 'TemplateSectionHeaderStart', 'TemplateSectionHeaderEnd', 'HeaderSectionHeader', 'Bullet',
@@ -23,6 +24,7 @@ const SAME_NAMES = [
   // Template text and labels.
   'FreeText', 'Whitespace', 'ShorthandFieldValueReferenceFromContextField',
   'ShorthandIndirectLabelReferenceFromContextField', 'StartLabelBlock', 'AssetType', 'LabelType', 'OtherAssetId',
+  'FormatShort', 'FormatLong',
   // Literals.
   'IntegerLiteral', 'DecimalLiteral', 'StringLiteral', 'TRUE', 'FALSE', 'DayTimeDurationLiteral',
   'YearMonthDurationLiteral',
@@ -34,7 +36,8 @@ const SAME_NAMES = [
   'IsMasked', 'RawValue', 'PreferredLanguageText',
   // Functions.
   'ConcatFunction', 'CountFunction', 'DistinctValuesFunction', 'FormatNumberFunction', 'StartsWithFunction',
-  'StringLengthFunction', 'SumFunction', 'ValueIntersectFunction', 'ValueUnionFunction',
+  'StringLengthFunction', 'SubstringFunction', 'SumFunction', 'ValueExceptFunction', 'ValueIntersectFunction',
+  'ValueUnionFunction',
 ];
 
 const TABLE = new Map(SAME_NAMES.map((name) => [name, name]));

@@ -1,6 +1,6 @@
 {
   "name": "@op-ted/efx-syntax-highlighter",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Lezer-based parser and CodeMirror 6 language support for EFX: syntax highlighting and completions, and TextMate grammars.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -67,8 +67,8 @@
     "vscode-textmate": "9.3.2"
   },
   "config": {
-    "sdk": "OP-TED/eForms-SDK@76d953d44759ab06162f7d6212d27d8b6b091667",
-    "toolkit": "OP-TED/efx-toolkit-java@e191400d70dfbbf03f78f311f0b8997b0d249faa",
+    "sdk": "OP-TED/eForms-SDK@4aefc6f0a337da5b39f238b5ea81059c16e343a5",
+    "toolkit": "OP-TED/efx-toolkit-java@b275e21eb51c3741c1f4fda02dce3d528182e63f",
     "sdk1": "OP-TED/eForms-SDK@201c7f738cb9d500433d125af95f3a02b74710c0"
   }
 }

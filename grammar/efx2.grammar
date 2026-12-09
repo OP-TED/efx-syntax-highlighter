@@ -88,7 +88,7 @@ PrimitiveType { Text | Indicator | Number | Date | Time | Duration }
 
 expression[@isGroup=Expression] {
   ParenthesizedExpression { OpenParenthesis expression CloseParenthesis } |
-  PredicateOrLookupExpression { expression !postfix OpenBracket expression CloseBracket } |
+  PredicateOrLookupExpression { expression !postfix OpenBracket Predicate CloseBracket } |
   IndexedExpression { expression !postfix OpenBracket At expression CloseBracket } |
   AttributeExpression { expression !postfix AttributeSlash AtPrefix Identifier } |
   // Only a context variable can stand before the two colons of a context override.
