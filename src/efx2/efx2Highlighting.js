@@ -6,7 +6,7 @@ import { styleTags, tags as t } from "@lezer/highlight";
 // the node and its parent (Parent/Node). A node that is not listed is plain text.
 export const EFX2_STYLES = {
   // The words that start a line, a part of a line or a clause of a rule, and the headers.
-  "LET WITH EVERY WHEN OTHERWISE DISPLAY INVOKE INDEX BY COMPUTE SELECT": t.keyword,
+  "LET WITH EVERY WHEN UNLESS MASKED OTHERWISE DISPLAY INVOKE INDEX BY COMPUTE SELECT": t.keyword,
   "ENDPOINT AT CALL API ON OnErrorClause/ERROR": t.keyword,
   "ASSERT REPORT OTHERWISE_ASSERT OTHERWISE_REPORT AS FOR IN SCOPE": t.keyword,
   // The words of the behaviours written after ASSERT.

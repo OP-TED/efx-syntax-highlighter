@@ -88,7 +88,7 @@ PrimitiveType { Text | Indicator | Number | Date | Time | Duration }
 
 expression[@isGroup=Expression] {
   ParenthesizedExpression { OpenParenthesis expression CloseParenthesis } |
-  PredicateOrLookupExpression { expression !postfix OpenBracket expression CloseBracket } |
+  PredicateOrLookupExpression { expression !postfix OpenBracket Predicate CloseBracket } |
   IndexedExpression { expression !postfix OpenBracket At expression CloseBracket } |
   AttributeExpression { expression !postfix AttributeSlash AtPrefix Identifier } |
   // Only a context variable can stand before the two colons of a context override.
@@ -160,11 +160,11 @@ ContextBracket { OpenBracket (Predicate | At expression) CloseBracket }
 Predicate { expression }
 
 fieldProperty {
-  FieldWasWithheldProperty { FieldMention Colon WasWithheld } |
-  FieldIsWithheldProperty { FieldMention Colon IsWithheld } |
+  FieldWasWithheldProperty { propertyField Colon WasWithheld } |
+  FieldIsWithheldProperty { propertyField Colon IsWithheld } |
+  FieldIsDisclosedProperty { propertyField Colon IsDisclosed } |
+  FieldIsMaskedProperty { propertyField Colon IsMasked } |
   FieldIsWithholdableProperty { FieldMention Colon IsWithholdable } |
-  FieldIsDisclosedProperty { FieldMention Colon IsDisclosed } |
-  FieldIsMaskedProperty { FieldMention Colon IsMasked } |
   FieldPrivacyCodeProperty { FieldMention Colon PrivacyCode }
 }
 
@@ -382,7 +382,7 @@ headerPartsFrom11 { (PUBLICATION_DATE HeaderNormalTemplate Semicolon)? headerPar
 headerPartsFrom12 { NormalLine* }
 
 HeaderHeadingTemplate { (WITH ContextDeclarationBlock)? (ChooseHeadingTemplate | DisplayHeadingTemplate) }
-HeaderNormalTemplate { (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) }
+HeaderNormalTemplate { (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate | UnlessMaskedTemplate) }
 
 GlobalDeclaration { VariableDeclaration | DictionaryDeclaration | FunctionDeclaration }
 
@@ -398,8 +398,8 @@ HeadingLine {
   Indentation? (OutlineNumber | AutoOutlineNumber | NoOutlineNumber | OutlineTag) (WITH ContextDeclarationBlock)?
   (ChooseHeadingTemplate | DisplayHeadingTemplate) Semicolon
 }
-BulletedLine { Indentation? Bullet (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon }
-NormalLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate) Semicolon }
+BulletedLine { Indentation? Bullet (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate | UnlessMaskedTemplate) Semicolon }
+NormalLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseNormalTemplate | DisplayNormalTemplate | UnlessMaskedTemplate) Semicolon }
 InvokingLine { Indentation? (WITH ContextDeclarationBlock)? (ChooseInvokeTemplate | InvokeTemplate) Semicolon }
 
 Indentation { Tabs | Spaces | MixedIndent }
@@ -452,8 +452,14 @@ AssetId { BtId | FieldId | otherAssetId | ExpressionBlock }
 otherAssetId { OtherAssetId | AssetType | LabelType }
 Pluraliser { ExpressionBlock }
 
-ChooseNormalTemplate { WhenNormalTemplate+ OtherwiseNormalTemplate? }
-ChooseHeadingTemplate { WhenHeadingTemplate+ OtherwiseHeadingTemplate? }
+ChooseNormalTemplate {
+  WhenMaskedTemplate (WhenNormalTemplate+ OtherwiseNormalTemplate? | OtherwiseNormalTemplate) |
+  WhenNormalTemplate+ OtherwiseNormalTemplate?
+}
+ChooseHeadingTemplate {
+  WhenMaskedTemplate (WhenHeadingTemplate+ OtherwiseHeadingTemplate? | OtherwiseHeadingTemplate) |
+  WhenHeadingTemplate+ OtherwiseHeadingTemplate?
+}
 ChooseInvokeTemplate { WhenInvokeTemplate+ OtherwiseInvokeTemplate? }
 DisplayNormalTemplate { DISPLAY NormalTemplate }
 DisplayHeadingTemplate { DISPLAY HeadingTemplate }
@@ -466,6 +472,23 @@ WhenInvokeTemplate { WHEN expression InvokeTemplate }
 OtherwiseNormalTemplate { OTHERWISE DISPLAY? NormalTemplate }
 OtherwiseHeadingTemplate { OTHERWISE DISPLAY? HeadingTemplate }
 OtherwiseInvokeTemplate { OTHERWISE InvokeTemplate }
+
+// A line can choose what it displays by whether fields that can be withheld are masked. UNLESS
+// MASKED displays a caption and content; WHEN MASKED, the first alternative of a choice, an optional
+// caption, also in a heading.
+UnlessMaskedTemplate { UNLESS MASKED WithholdableFields DISPLAY templateFragment Colon templateFragment }
+WhenMaskedTemplate { WHEN MASKED WithholdableFields DISPLAY templateFragment? }
+WithholdableFields { WithholdableField (Comma WithholdableField)* }
+WithholdableField { SimpleFieldReference ContextBracket? }
+
+// The field of a privacy property, a WithholdableField in the tree. A field with a bracket comes as
+// its own token (FieldIdBeforePrivacyProperty, src/efx2/lexerOptions.js), as the parser must know at
+// the bracket that it belongs to the field; a field without one, as any field, until the colon
+// (~linkColon).
+propertyField[@name=WithholdableField] {
+  SimpleFieldReference ~linkColon |
+  bracketedField[@name=SimpleFieldReference] { FieldIdBeforePrivacyProperty } ContextBracket
+}
 
 FunctionDeclaration {
   LET TypeDeclaration Colon FunctionPrefix Identifier OpenParenthesis ParameterList? CloseParenthesis
@@ -483,7 +506,7 @@ FunctionDeclaration {
 @external tokens lexerModes from "./lexer.js" {
   space, Comment,
   FreeText, AssetType, LabelType, OtherAssetId, Semicolon, FormatShort, FormatMedium, FormatLong, FormatNoUnit,
-  FormatNoFormatting, WITH, COMPUTE, SELECT, LET, WHEN, OTHERWISE, DISPLAY, INVOKE, INDEX, BY,
+  FormatNoFormatting, WITH, COMPUTE, SELECT, LET, WHEN, UNLESS, MASKED, OTHERWISE, DISPLAY, INVOKE, INDEX, BY,
   Dynamic, And, Or, Is, In, Like, Present, Empty, Unique, Has, No, Duplicates, Every, Some, Satisfies, If,
   Then, Else, For, Return, Distinct, ALWAYS, NEVER, TRUE, FALSE, At, AT, EVERY, Not, Text, Number, Indicator,
   Date, Time, Duration, Context, CountFunction, SubstringFunction, SubstringBeforeFunction,
@@ -514,7 +537,8 @@ FunctionDeclaration {
   VariablePrefix, AtPrefix, HashPrefix, FunctionPrefix, Identifier, IntegerLiteral, DecimalLiteral,
   StringLiteral, UuidV4Literal, DateLiteral, TimeLiteral, Assignment, Comparison, Star, Slash, Percent, Plus,
   Minus, Comma, Ellipsis, Colon,
-  sharpValue[@name=ShorthandIndirectLabelReferenceFromContextField], AttributeSlash[@name=Slash]
+  sharpValue[@name=ShorthandIndirectLabelReferenceFromContextField], AttributeSlash[@name=Slash],
+  FieldIdBeforePrivacyProperty[@name=FieldId]
 }
 
 @skip { space | Comment }

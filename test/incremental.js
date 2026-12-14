@@ -17,7 +17,7 @@ const EDITS = 200;
 // The pieces put in: some keep a text right, some break it, as typing does.
 const PIECES = {
   'pieces that keep it right': ['x', ' ', 'BT-1-Lot', '1', '\nWITH ND-Root DISPLAY more text;\n', ' and BT-2-Lot is present', '-'],
-  'pieces that break it': ['${', '}', '//', '"', ';', '#{', '|', 'DISPLAY ', 'WITH ', '\n', '(', ')', '/', '@'],
+  'pieces that break it': ['${', '}', '//', '"', ';', '#{', '|', 'DISPLAY ', 'WITH ', '\n', '(', ')', '/', '@', '[', ']', '[at 1]', ':isMasked'],
 };
 
 const VERSIONS = [

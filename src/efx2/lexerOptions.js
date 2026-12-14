@@ -25,6 +25,20 @@ const TYPE_TOKENS = { ShorthandIndirectLabelReferenceFromContextField: 'sharpVal
 // divides or starts an attribute, which ANTLR's parser finds by looking further.
 const FOLLOWED_BY = { Slash: { AtPrefix: 'AttributeSlash' } };
 
+// The grammar's token for a field id that a bracket and a privacy property follow, as in
+// BT-1-Lot[at 1]:isMasked: at the bracket, an LR parser must know whether it belongs to the field,
+// for the property, or makes a predicate of the expression, which ANTLR's parser finds by looking
+// further.
+const BRACKET_FOLLOWED_BY = {
+  FieldId: {
+    open: 'OpenBracket',
+    close: 'CloseBracket',
+    stop: 'Semicolon',
+    then: ['WasWithheld', 'IsWithheld', 'IsDisclosed', 'IsMasked'].map((property) => ['Colon', property]),
+    token: 'FieldIdBeforePrivacyProperty',
+  },
+};
+
 /**
  * The token types the grammar takes in no rule: words Efx.g4 never uses, the types of rules that
  * never make a token, since a rule before them always matches the same text, and EndOfLine, which
@@ -39,6 +53,7 @@ export const LEXER_OPTIONS = {
   skipTokens: SKIP_TOKENS,
   typeTokens: TYPE_TOKENS,
   followedBy: FOLLOWED_BY,
+  bracketFollowedBy: BRACKET_FOLLOWED_BY,
   unusedTypes: UNUSED_TYPES,
   // Comments are a fragment of several rules: of lines, of the `;` that ends a template, of the path
   // of an include, and of expressions.

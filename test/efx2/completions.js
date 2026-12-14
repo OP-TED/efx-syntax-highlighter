@@ -150,13 +150,32 @@ const CHECKS = {
   },
   'a template line starts with its words': () => {
     assert.deepEqual(template('‸').labels().sort(),
-      ['#include', 'DISPLAY', 'INVOKE', 'LET', 'WHEN', 'WITH']);
+      ['#include', 'DISPLAY', 'INVOKE', 'LET', 'UNLESS', 'WHEN', 'WITH']);
+  },
+  'UNLESS MASKED and WHEN MASKED are offered where a line can take them': () => {
+    assert.ok(template('WITH ND-Root ‸').labels().includes('UNLESS'));
+    assert.deepEqual(template('WITH ND-Root UNLESS ‸').labels(), ['MASKED']);
+    assert.ok(template('WITH ND-Root WHEN ‸').labels().includes('MASKED'));
+    assert.ok(!template('WITH ND-Root WHEN 1 == 1 DISPLAY a WHEN ‸').labels().includes('MASKED'));
+    assert.ok(!template('WITH ND-Root INVOKE t() ‸').labels().includes('UNLESS'));
+    assert.ok(!template('1 WITH ND-Root ‸').labels().includes('UNLESS'));
+    assert.ok(!template('WITH ND-Root DISPLAY a;\n--- HEADER ---\n#HEADING WITH ND-Root ‸').labels().includes('UNLESS'));
+    assert.ok(!template('WITH ND-Root WHEN MASKED BT-01-notice DISPLAY a WHEN ‸').labels().includes('MASKED'));
+    assert.deepEqual(template('WITH ND-Root WHEN MASKED BT-01-notice ‸').labels(), ['DISPLAY']);
+    // After the bracket of a field, a colon starts a property of the value or one of the four privacy properties.
+    assert.deepEqual(template('WITH ND-Root DISPLAY ${BT-01-notice[at 1]:‸').labels().sort(),
+      ['isDisclosed', 'isMasked', 'isWithheld', 'preferredLanguage', 'preferredLanguageText', 'rawValue', 'wasWithheld']);
+    assert.ok(template('WITH ND-Root DISPLAY ${BT-01-notice[BT-02-notice == 1]:isM‸').labels().includes('isMasked'));
+    assert.ok(!template('WITH ND-Root DISPLAY ${$x[1]:‸').labels().includes('isMasked'));
+    // In the brackets of a field after MASKED, the same words as in the brackets of a context.
+    assert.deepEqual(template('WITH ND-Root UNLESS MASKED BT-01-notice[‸').labels(), template('WITH BT-01-notice[‸').labels());
+    assert.ok(!Editor.at('rules', '---- STAGE 1a ----\nWITH ND-Root WHEN ‸').labels().includes('MASKED'));
   },
   'a line of the header section starts with the names of the parts that can still come, with their `#`': () => {
     const header = (text) => template(`WITH ND-Root DISPLAY a;\n--- HEADER ---\n${text}`);
     const NAMES = ['#COUNTRY', '#FORM-TYPE', '#HEADING', '#MAIN-CLASSIFICATION', '#MAIN-NATURE', '#NOTICE-TYPE',
       '#OJ-ISSUE', '#PUBLICATION-DATE', '#PUBLICATION-NUMBER', '#SUBHEADING', '#TITLE'];
-    assert.deepEqual(header('‸').labels().sort(), [...NAMES, '#include', 'DISPLAY', 'WHEN', 'WITH']);
+    assert.deepEqual(header('‸').labels().sort(), [...NAMES, '#include', 'DISPLAY', 'UNLESS', 'WHEN', 'WITH']);
     // The `#` is part of the word they replace, typed alone or with the start of a name, also while typing.
     for (const typed of ['#', '#HE', '#MAIN-', '#include']) {
       const editor = header(`${typed}‸`);
@@ -166,7 +185,7 @@ const CHECKS = {
     assert.equal(header('#HE‸').picked('#HEADING'), 'WITH ND-Root DISPLAY a;\n--- HEADER ---\n#HEADING');
     // Each part comes at most once, in its order; normal lines follow them.
     assert.deepEqual(header('#HEADING DISPLAY h;\n#‸').labels().sort(), NAMES.filter((name) => name !== '#HEADING'));
-    assert.deepEqual(header('#OJ-ISSUE DISPLAY o;\n‸').labels().sort(), ['#PUBLICATION-DATE', 'DISPLAY', 'WHEN', 'WITH']);
+    assert.deepEqual(header('#OJ-ISSUE DISPLAY o;\n‸').labels().sort(), ['#PUBLICATION-DATE', 'DISPLAY', 'UNLESS', 'WHEN', 'WITH']);
     assert.deepEqual(header('#PUBLICATION-DATE DISPLAY d;\n#‸').labels(), []);
     assert.deepEqual(header('DISPLAY x;\n#‸').labels(), []);
   },
@@ -292,7 +311,7 @@ const CHECKS = {
       ...wordsIn('rules', 'corpus/validation/stage-4m.efx')];
     const missing = found.filter(({ word, editor }) => !editor.labels().includes(word)).map(({ word, editor }) => `${word} at ${editor.pos - 1}`);
     assert.deepEqual(missing, []);
-    assert.equal(found.length, 980);
+    assert.equal(found.length, 2050);
   },
 };
 

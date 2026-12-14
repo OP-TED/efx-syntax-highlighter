@@ -38,7 +38,7 @@ const DISPLAY = ' DISPLAY';
 // The alternatives of a template line that invoke a template, and those that display one.
 const INVOKING = new Set(['ChooseInvokeTemplate', 'WhenInvokeTemplate', 'InvokeTemplate']);
 const DISPLAYING = new Set(['ChooseNormalTemplate', 'WhenNormalTemplate', 'DisplayNormalTemplate', 'ChooseHeadingTemplate',
-  'WhenHeadingTemplate', 'DisplayHeadingTemplate']);
+  'WhenHeadingTemplate', 'DisplayHeadingTemplate', 'WhenMaskedTemplate', 'UnlessMaskedTemplate']);
 // The nodes of a whole template line: the line, and each kind of line it is.
 const LINES = new Set(['TemplateLine', 'HeadingLine', 'BulletedLine', 'NormalLine', 'InvokingLine']);
 
