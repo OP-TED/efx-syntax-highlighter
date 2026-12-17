@@ -24,8 +24,8 @@ const LANGUAGES = [
     tops: { validation: 'RulesFile', 'view-templates': 'TemplateFile' },
     names: Efx2TokenNames,
     pinned: {
-      validation: { files: 7, tokens: 123392 },
-      'view-templates': { files: 51, tokens: 591034 },
+      validation: { files: 7, tokens: 123277 },
+      'view-templates': { files: 51, tokens: 564710 },
     },
   },
   {

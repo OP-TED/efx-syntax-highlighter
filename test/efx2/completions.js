@@ -107,7 +107,7 @@ const CHECKS = {
     }
     assert.equal(expression('‸').option('count').type, 'function');
     assert.equal(expression('‸').option('format-short').info,
-      'format-short(value TIME) -> TEXT\nformat-short(value DATE, time TIME?) -> TEXT');
+      'format-short(value TIME) -> TEXT\nformat-short(value DATE, time TIME?) -> TEXT\nformat-short(value DATE_TIME) -> TEXT');
   },
   'a bare expression offers what the expression of WITH … COMPUTE offers': () => {
     const bare = (text) => Editor.at('bare-expression', text);
@@ -152,6 +152,11 @@ const CHECKS = {
     assert.deepEqual(template('‸').labels().sort(),
       ['#include', 'DISPLAY', 'INVOKE', 'LET', 'UNLESS', 'WHEN', 'WITH']);
   },
+  'date-time is offered as a type, a property and a function': () => {
+    assert.ok(template('LET ‸').labels().includes('date-time'));
+    assert.ok(template('WITH ND-Root DISPLAY ${BT-05(a)-notice:‸').labels().includes('dateTime'));
+    assert.ok(template('WITH ND-Root DISPLAY ${cur‸').labels().includes('current-date-time'));
+  },
   'UNLESS MASKED and WHEN MASKED are offered where a line can take them': () => {
     assert.ok(template('WITH ND-Root ‸').labels().includes('UNLESS'));
     assert.deepEqual(template('WITH ND-Root UNLESS ‸').labels(), ['MASKED']);
@@ -164,7 +169,8 @@ const CHECKS = {
     assert.deepEqual(template('WITH ND-Root WHEN MASKED BT-01-notice ‸').labels(), ['DISPLAY']);
     // After the bracket of a field, a colon starts a property of the value or one of the four privacy properties.
     assert.deepEqual(template('WITH ND-Root DISPLAY ${BT-01-notice[at 1]:‸').labels().sort(),
-      ['isDisclosed', 'isMasked', 'isWithheld', 'preferredLanguage', 'preferredLanguageText', 'rawValue', 'wasWithheld']);
+      ['dateTime', 'isDisclosed', 'isMasked', 'isWithheld', 'preferredLanguage', 'preferredLanguageText', 'rawValue',
+        'wasWithheld']);
     assert.ok(template('WITH ND-Root DISPLAY ${BT-01-notice[BT-02-notice == 1]:isM‸').labels().includes('isMasked'));
     assert.ok(!template('WITH ND-Root DISPLAY ${$x[1]:‸').labels().includes('isMasked'));
     // In the brackets of a field after MASKED, the same words as in the brackets of a context.
@@ -303,15 +309,15 @@ const CHECKS = {
     const TYPES = { FUNCTION: 'function', KEYWORD: 'keyword', PROPERTY: 'property' };
     const missing = completionItems.map(({ kind, label }) => `${TYPES[kind]} ${label.replace(/^:/, '')}`).filter((item) => !offered.has(item));
     assert.deepEqual(missing, []);
-    assert.equal(completionItems.length, 161);
-    assert.equal(FUNCTIONS.length, 72);
+    assert.equal(completionItems.length, 179);
+    assert.equal(FUNCTIONS.length, 73);
   },
   'every word of two templates files and a rules file is offered where it stands': () => {
     const found = [...wordsIn('template', 'sample.efx'), ...wordsIn('template', 'corpus/view-templates/1.efx'),
       ...wordsIn('rules', 'corpus/validation/stage-4m.efx')];
     const missing = found.filter(({ word, editor }) => !editor.labels().includes(word)).map(({ word, editor }) => `${word} at ${editor.pos - 1}`);
     assert.deepEqual(missing, []);
-    assert.equal(found.length, 2050);
+    assert.equal(found.length, 1957);
   },
 };
 

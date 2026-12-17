@@ -25,11 +25,11 @@ export const EFX2_STYLES = {
   // severities, what a failed call does, any notice type and the scope annotations.
   "AssetType LabelType FormatDecimals FormatShort FormatMedium FormatLong FormatNoUnit FormatNoFormatting": t.className,
   "PublicationDate JustificationCode JustificationDescription WasWithheld IsWithheld IsWithholdable IsDisclosed": t.className,
-  "IsMasked PrivacyCode RawValue PreferredLanguage PreferredLanguageText": t.className,
+  "IsMasked PrivacyCode RawValue DateTimeProperty PreferredLanguage PreferredLanguageText": t.className,
   "ERROR WARNING INFO WARN REJECT ANY AnyNoticeTypes/Star PRE POST": t.className,
 
   // Types, with the colon after them in a declaration.
-  "Text Number Indicator Date Time Duration Context Dynamic TypeDeclaration/Star": t.typeName,
+  "Text Number Indicator Date Time DateTime Duration Context Dynamic TypeDeclaration/Star": t.typeName,
   "TypedVariableInitializer/Colon DynamicVariableInitializer/Colon ContextVariableInitializer/Colon": t.typeName,
   "ParameterDeclaration/Colon ValueIterator/Colon ContextIterator/Colon": t.typeName,
   "FunctionDeclaration/Colon DynamicFunctionDeclaration/Colon": t.typeName,
@@ -45,7 +45,8 @@ export const EFX2_STYLES = {
   "FormatLongFunction UpperCaseFunction LowerCaseFunction NormalizeSpaceFunction TrimFunction": t.function(t.keyword),
   "TrimLeftFunction TrimRightFunction PadLeftFunction PadRightFunction RepeatFunction ReplaceFunction": t.function(t.keyword),
   "ReplaceRegexFunction UrlEncodeFunction CapitalizeFirstFunction ConcatFunction StringJoinFunction": t.function(t.keyword),
-  "CurrentDateFunction CurrentTimeFunction DayTimeDurationFunction YearMonthDurationFunction": t.function(t.keyword),
+  "CurrentDateFunction CurrentTimeFunction CurrentDateTimeFunction": t.function(t.keyword),
+  "DayTimeDurationFunction YearMonthDurationFunction": t.function(t.keyword),
   "AddDurationFunction SubtractDurationFunction DistinctValuesFunction CountDuplicatesFunction": t.function(t.keyword),
   "GetDuplicatesFunction ValueUnionFunction ValueIntersectFunction ValueExceptFunction SequenceEqualFunction": t.function(t.keyword),
   "SubsequenceFunction IndexOfFunction PreferredLanguageFunction PreferredLanguageTextFunction": t.function(t.keyword),

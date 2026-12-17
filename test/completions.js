@@ -156,7 +156,8 @@ const CHECKS = {
       type: 'NUMBER',
       signatures: ['count(sequence TEXT_SEQUENCE) -> NUMBER', 'count(sequence INDICATOR_SEQUENCE) -> NUMBER',
         'count(sequence NUMBER_SEQUENCE) -> NUMBER', 'count(sequence DATE_SEQUENCE) -> NUMBER',
-        'count(sequence TIME_SEQUENCE) -> NUMBER', 'count(sequence DURATION_SEQUENCE) -> NUMBER'],
+        'count(sequence TIME_SEQUENCE) -> NUMBER', 'count(sequence DATE_TIME_SEQUENCE) -> NUMBER',
+        'count(sequence DURATION_SEQUENCE) -> NUMBER'],
       insert: 'count(${sequence})',
     });
     assert.equal(itemAt('expression', 'WITH ND-Root COMPUTE substring(‸', 'substring')?.insert, 'substring(${value}, ${start})');

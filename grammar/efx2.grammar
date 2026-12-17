@@ -65,7 +65,7 @@ ParameterDeclaration { TypeDeclaration Colon VariablePrefix Identifier }
 
 TypeDeclaration { PrimitiveType Star? }
 
-PrimitiveType { Text | Indicator | Number | Date | Time | Duration }
+PrimitiveType { Text | Indicator | Number | Date | Time | DateTime | Duration }
 
 // The order of the alternatives of expression in Efx.g4, highest first; then, in templates, a
 // field's block before a computed one (fieldBlock).
@@ -97,6 +97,7 @@ expression[@isGroup=Expression] {
   // After a field, a colon can start a property of the field or of its value; the parser tries
   // both (~linkColon, ~fieldColon) and keeps the one the next word fits.
   RawValueExpression { expression !postfix ~linkColon Colon RawValue } |
+  DateTimeExpression { expression !postfix ~linkColon Colon DateTimeProperty } |
   PreferredLanguageExpression { expression !postfix ~linkColon Colon PreferredLanguage } |
   PreferredLanguageTextExpression { expression !postfix ~linkColon Colon PreferredLanguageText } |
   MultiplicativeExpression { expression !times (Star | Slash | Percent) expression } |
@@ -171,7 +172,8 @@ fieldProperty {
 CodelistReference { OpenBracket Ellipsis Identifier CloseBracket }
 
 BuiltInFunction {
-  booleanFunction | numericFunction | stringFunction | dateFunction | timeFunction | durationFunction | sequenceFunction
+  booleanFunction | numericFunction | stringFunction | dateFunction | timeFunction | dateTimeFunction |
+  durationFunction | sequenceFunction
 }
 
 // A built-in function call: its token, then its arguments in parentheses.
@@ -211,6 +213,8 @@ dateFunction {
 }
 
 timeFunction { call<Time, one> | CurrentTimeFunction OpenParenthesis CloseParenthesis }
+
+dateTimeFunction { CurrentDateTimeFunction OpenParenthesis CloseParenthesis }
 
 durationFunction { call<DayTimeDurationFunction, one> | call<YearMonthDurationFunction, one> }
 
@@ -509,7 +513,7 @@ FunctionDeclaration {
   FormatNoFormatting, WITH, COMPUTE, SELECT, LET, WHEN, UNLESS, MASKED, OTHERWISE, DISPLAY, INVOKE, INDEX, BY,
   Dynamic, And, Or, Is, In, Like, Present, Empty, Unique, Has, No, Duplicates, Every, Some, Satisfies, If,
   Then, Else, For, Return, Distinct, ALWAYS, NEVER, TRUE, FALSE, At, AT, EVERY, Not, Text, Number, Indicator,
-  Date, Time, Duration, Context, CountFunction, SubstringFunction, SubstringBeforeFunction,
+  Date, Time, DateTime, Duration, Context, CountFunction, SubstringFunction, SubstringBeforeFunction,
   SubstringAfterFunction, ContainsFunction, StartsWithFunction, EndsWithFunction, StringLengthFunction,
   IndexOfSubstringFunction, SumFunction, MinFunction, MaxFunction, AverageFunction, AbsoluteFunction,
   RoundFunction, RoundDownFunction, RoundUpFunction, YearFunction, MonthFunction, DayFunction, HoursFunction,
@@ -517,15 +521,15 @@ FunctionDeclaration {
   FormatShortFunction, FormatMediumFunction, FormatLongFunction, UpperCaseFunction, LowerCaseFunction,
   NormalizeSpaceFunction, TrimFunction, TrimLeftFunction, TrimRightFunction, PadLeftFunction, PadRightFunction,
   RepeatFunction, ReplaceFunction, ReplaceRegexFunction, UrlEncodeFunction, CapitalizeFirstFunction,
-  ConcatFunction, StringJoinFunction, CurrentDateFunction, CurrentTimeFunction, DayTimeDurationFunction,
-  YearMonthDurationFunction, AddDurationFunction, SubtractDurationFunction, DistinctValuesFunction,
+  ConcatFunction, StringJoinFunction, CurrentDateFunction, CurrentTimeFunction, CurrentDateTimeFunction,
+  DayTimeDurationFunction, YearMonthDurationFunction, AddDurationFunction, SubtractDurationFunction, DistinctValuesFunction,
   CountDuplicatesFunction, GetDuplicatesFunction, ValueUnionFunction, ValueIntersectFunction,
   ValueExceptFunction, SequenceEqualFunction, SortFunction, ReverseFunction, SubsequenceFunction,
   IndexOfFunction, PreferredLanguageFunction, PreferredLanguageTextFunction, SplitFunction, ENDPOINT, CALL,
   API, ON, WARN, REJECT, ERROR, WARNING, INFO, ASSERT, REPORT, OTHERWISE_ASSERT, OTHERWISE_REPORT, AS, FOR, IN,
   ANY, SCOPE, IS, NOT, EMPTY, PRESENT, REPEATED, MODIFIED, ADDED, REMOVED, VIA, OCCURS, LENGTH, VALUE,
   BETWEEN, AND, LIKE, NoticeSubtype, IncludeDirective, PublicationDate, JustificationCode, JustificationDescription, PrivacyCode,
-  WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, PreferredLanguage,
+  WasWithheld, IsWithheld, IsWithholdable, IsDisclosed, IsMasked, RawValue, DateTimeProperty, PreferredLanguage,
   PreferredLanguageText, IncludePath, MixedIndent, Tabs, Spaces, OutlineNumber, AutoOutlineNumber, NoOutlineNumber, OutlineTag, Bullet,
   MainSectionHeader, SummarySectionHeader, NavigationSectionHeader, HeaderSectionHeader, TemplateSectionHeaderStart,
   TemplateSectionHeaderEnd, HEADING, SUBHEADING, TITLE, COUNTRY, MAIN_CLASSIFICATION, MAIN_NATURE, FORM_TYPE, NOTICE_TYPE,

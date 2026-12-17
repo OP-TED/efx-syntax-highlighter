@@ -17,7 +17,7 @@ import { Tree } from './Tree.js';
 
 // The rules of the built-in functions' alternatives, as builtInFunction in Efx.g4 lists them.
 const FUNCTION_RULES = new Set(['booleanFunction', 'numericFunction', 'stringFunction', 'dateFunction',
-  'timeFunction', 'durationFunction', 'sequenceFunction']);
+  'timeFunction', 'dateTimeFunction', 'durationFunction', 'sequenceFunction']);
 
 const TOKEN_NAMES = new Set(OracleTokens.kinds());
 
