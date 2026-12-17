@@ -24,7 +24,7 @@ const SAME_NAMES = [
   // Template text and labels.
   'FreeText', 'Whitespace', 'ShorthandFieldValueReferenceFromContextField',
   'ShorthandIndirectLabelReferenceFromContextField', 'StartLabelBlock', 'AssetType', 'LabelType', 'OtherAssetId',
-  'FormatShort', 'FormatLong',
+  'FormatShort', 'FormatLong', 'FormatDecimals',
   // Literals.
   'IntegerLiteral', 'DecimalLiteral', 'StringLiteral', 'TRUE', 'FALSE', 'DayTimeDurationLiteral',
   'YearMonthDurationLiteral',
