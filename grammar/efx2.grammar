@@ -129,7 +129,7 @@ iteratorExpression {
   ContextIterator { Context Colon VariablePrefix Identifier In (fieldContext | nodeContext) }
 }
 
-Literal { stringLiteral | NumericLiteral | BooleanLiteral | dateLiteral | timeLiteral | DurationLiteral }
+Literal { stringLiteral | NumericLiteral | BooleanLiteral | dateLiteral | timeLiteral | dateTimeLiteral | DurationLiteral }
 
 stringLiteral { StringLiteral | UuidV4Literal }
 NumericLiteral { Minus? (IntegerLiteral | DecimalLiteral) }
@@ -138,6 +138,7 @@ TrueBooleanLiteral { ALWAYS | TRUE }
 FalseBooleanLiteral { NEVER | FALSE }
 dateLiteral { DateLiteral }
 timeLiteral { TimeLiteral }
+dateTimeLiteral { DateTimeLiteral }
 DurationLiteral { DayTimeDurationLiteral | YearMonthDurationLiteral }
 
 Reference { FieldReference | NodeReference | VariableReference | FunctionInvocation }
@@ -214,7 +215,7 @@ dateFunction {
 
 timeFunction { call<Time, one> | CurrentTimeFunction OpenParenthesis CloseParenthesis }
 
-dateTimeFunction { CurrentDateTimeFunction OpenParenthesis CloseParenthesis }
+dateTimeFunction { call<DateTime, one> | CurrentDateTimeFunction OpenParenthesis CloseParenthesis }
 
 durationFunction { call<DayTimeDurationFunction, one> | call<YearMonthDurationFunction, one> }
 
@@ -539,7 +540,7 @@ FunctionDeclaration {
   CloseParenthesis, OpenBracket, CloseBracket, ColonColon, StartExpressionBlock, EndBlock,
   DayTimeDurationLiteral, YearMonthDurationLiteral, BtId, FieldId, NodeId, RuleIdentifier, PRE, POST,
   VariablePrefix, AtPrefix, HashPrefix, FunctionPrefix, Identifier, IntegerLiteral, DecimalLiteral,
-  StringLiteral, UuidV4Literal, DateLiteral, TimeLiteral, Assignment, Comparison, Star, Slash, Percent, Plus,
+  StringLiteral, UuidV4Literal, DateTimeLiteral, DateLiteral, TimeLiteral, Assignment, Comparison, Star, Slash, Percent, Plus,
   Minus, Comma, Ellipsis, Colon,
   sharpValue[@name=ShorthandIndirectLabelReferenceFromContextField], AttributeSlash[@name=Slash],
   FieldIdBeforePrivacyProperty[@name=FieldId]

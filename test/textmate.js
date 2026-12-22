@@ -140,7 +140,7 @@ const VERSIONS = [
       { name: 'corpus', files: corpusOf('./efx2/corpus/', { 'view-templates': 'template', validation: 'rules' }),
         pinned: { characters: 3834696, same: 3803985, vaguer: 30711 } },
       { name: 'entries', files: entryFilesOf(EFX2_ENTRIES, efx2FileOf, 2),
-        pinned: { characters: 16891, same: 16724, vaguer: 167 } },
+        pinned: { characters: 17212, same: 17036, vaguer: 176 } },
       { name: 'edges', files: correctFiles(EFX2_EDGES, 2), pinned: { characters: 166, same: 166, vaguer: 0 } },
       { name: 'long runs', files: correctFiles(EFX2_LONG_RUNS, 2), within: LONG_RUN_TIME,
         pinned: { characters: 15599, same: 15599, vaguer: 0 } },
