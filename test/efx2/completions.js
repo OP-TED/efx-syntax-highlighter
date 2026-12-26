@@ -309,8 +309,8 @@ const CHECKS = {
     const TYPES = { FUNCTION: 'function', KEYWORD: 'keyword', PROPERTY: 'property' };
     const missing = completionItems.map(({ kind, label }) => `${TYPES[kind]} ${label.replace(/^:/, '')}`).filter((item) => !offered.has(item));
     assert.deepEqual(missing, []);
-    assert.equal(completionItems.length, 179);
-    assert.equal(FUNCTIONS.length, 73);
+    assert.equal(completionItems.length, 189);
+    assert.equal(FUNCTIONS.length, 74);
   },
   'every word of two templates files and a rules file is offered where it stands': () => {
     const found = [...wordsIn('template', 'sample.efx'), ...wordsIn('template', 'corpus/view-templates/1.efx'),

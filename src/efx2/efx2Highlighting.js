@@ -36,7 +36,7 @@ export const EFX2_STYLES = {
 
   // The built-in functions.
   "BuiltInFunction/Not BuiltInFunction/Indicator BuiltInFunction/Empty BuiltInFunction/Number": t.function(t.keyword),
-  "BuiltInFunction/Text BuiltInFunction/Date BuiltInFunction/Time": t.function(t.keyword),
+  "BuiltInFunction/Text BuiltInFunction/Date BuiltInFunction/Time BuiltInFunction/DateTime": t.function(t.keyword),
   "CountFunction SubstringFunction SubstringBeforeFunction SubstringAfterFunction ContainsFunction": t.function(t.keyword),
   "StartsWithFunction EndsWithFunction StringLengthFunction IndexOfSubstringFunction SumFunction": t.function(t.keyword),
   "MinFunction MaxFunction AverageFunction AbsoluteFunction RoundFunction RoundDownFunction": t.function(t.keyword),
@@ -57,7 +57,8 @@ export const EFX2_STYLES = {
   // them apart.
   "StringLiteral IncludePath": t.string,
   "IntegerLiteral DecimalLiteral NumericLiteral/Minus": t.number,
-  "UuidV4Literal TRUE FALSE ALWAYS NEVER DateLiteral TimeLiteral DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
+  "UuidV4Literal TRUE FALSE ALWAYS NEVER DateTimeLiteral DateLiteral TimeLiteral": t.literal,
+  "DayTimeDurationLiteral YearMonthDurationLiteral": t.literal,
   "NoticeSubtype NoticeTypeRange/Minus OutlineNumber AutoOutlineNumber NoOutlineNumber OutlineTag Bullet": t.literal,
 
   // The data of a notice: fields, nodes and attributes.
